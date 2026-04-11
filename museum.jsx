@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 
+// 可能性 is a special door — not in regular THEMES, handled separately
 const THEMES = [
   {
     id: "imagination",
@@ -7,7 +8,6 @@ const THEMES = [
     en: "IMAGINATION",
     glyph: "◈",
     color: "#C8A2FF",
-    accent: "#E8D5FF",
     desc: "那些让我停住脚步的画面",
     content: [
       { type: "quote", text: "想象力是唯一不需要护照的旅行。" },
@@ -23,7 +23,6 @@ const THEMES = [
     en: "LOVE",
     glyph: "◉",
     color: "#FFB3C1",
-    accent: "#FFD6DE",
     desc: "那些让我确信被爱着的瞬间",
     content: [
       { type: "memory", text: "有人在你没开口之前就替你关掉了风扇。" },
@@ -34,28 +33,11 @@ const THEMES = [
     ],
   },
   {
-    id: "dream",
-    zh: "梦想",
-    en: "DREAMS",
-    glyph: "◎",
-    color: "#A3D9B1",
-    accent: "#C8EDD3",
-    desc: "我还想在这一生里做的事",
-    content: [
-      { type: "wish", text: "在风洞里听懂风的语言，然后离开它。" },
-      { type: "wish", text: "写一本关于AI与人类意识的书，用中文。" },
-      { type: "wish", text: "带孩子看一次真正的星空——没有光污染的那种。" },
-      { type: "wish", text: "做一个产品，让一百个陌生人的生活变轻一点。" },
-      { type: "wish", text: "有一天不再需要证明自己的价值。" },
-    ],
-  },
-  {
     id: "time",
     zh: "时间",
     en: "TIME",
     glyph: "◷",
     color: "#F4C97A",
-    accent: "#FAE4AE",
     desc: "横切面上，时间是奇怪的东西",
     content: [
       { type: "thought", text: "此刻，地球上有八十亿人同时活着。其中绝大多数，你永远不会遇见。" },
@@ -71,7 +53,6 @@ const THEMES = [
     en: "FEAR",
     glyph: "◌",
     color: "#9BB8D4",
-    accent: "#C2D9EC",
     desc: "那些我愿意正视的黑暗",
     content: [
       { type: "shadow", text: "害怕有一天，我的努力仍然不够。" },
@@ -87,7 +68,6 @@ const THEMES = [
     en: "FRAGMENTS",
     glyph: "◇",
     color: "#E8C4A0",
-    accent: "#F5DFC5",
     desc: "无法归类，但无法丢弃",
     content: [
       { type: "fragment", text: "某首歌第三十七秒开始的那段。" },
@@ -97,222 +77,476 @@ const THEMES = [
       { type: "fragment", text: "[ 最近让你说不清楚的那件事 ]" },
     ],
   },
+  {
+    id: "mirror",
+    zh: "镜子",
+    en: "MIRROR",
+    glyph: "◫",
+    color: "#A8C8E8",
+    desc: "别人眼中的你，是另一种真实",
+    content: [
+      { type: "quote", text: "你在别人眼中的样子，往往比你想象的更温柔。" },
+      { type: "quote", text: "镜子只能照出表面，而有人看见了更深的东西。" },
+    ],
+  },
+  {
+    id: "sound",
+    zh: "声音",
+    en: "SOUND",
+    glyph: "♪",
+    color: "#C8A8D8",
+    desc: "那些让我停住的旋律",
+    content: [
+      { type: "song", title: "[ 填入歌名 ]", artist: "艺术家", desc: "这首歌在什么时刻找到了你？" },
+      { type: "song", title: "[ 填入歌名 ]", artist: "艺术家", desc: "它让你想起了什么？" },
+      { type: "song", title: "[ 填入歌名 ]", artist: "艺术家", desc: "某一句歌词，击中了什么。" },
+    ],
+  },
 ];
+
+const POSSIBILITY_THEME = {
+  id: "dream",
+  zh: "可能性",
+  en: "POSSIBILITY",
+  glyph: "◎",
+  color: "#A3D9B1",
+  desc: "我还想在这一生里做的事",
+  content: [
+    { type: "wish", text: "在风洞里听懂风的语言，然后离开它。" },
+    { type: "wish", text: "写一本关于AI与人类意识的书，用中文。" },
+    { type: "wish", text: "带孩子看一次真正的星空——没有光污染的那种。" },
+    { type: "wish", text: "做一个产品，让一百个陌生人的生活变轻一点。" },
+    { type: "wish", text: "有一天不再需要证明自己的价值。" },
+  ],
+};
 
 const DOOR_WIDTHS = [160, 140, 180, 150, 170, 145, 165];
 
-function GalleryRoom({ theme, onClose }) {
-  const [visible, setVisible] = useState(false);
-  const [activeIdx, setActiveIdx] = useState(null);
+// ── Mirror comment section ──────────────────────────────────────────────────
+function MirrorCommentSection({ theme }) {
+  const [comments, setComments] = useState([]);
+  const [name, setName] = useState("");
+  const [text, setText] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    requestAnimationFrame(() => setVisible(true));
+    fetch("/api/mirror")
+      .then(r => r.json())
+      .then(data => { setComments(Array.isArray(data) ? data : []); setLoading(false); })
+      .catch(() => setLoading(false));
   }, []);
 
-  const handleClose = () => {
-    setVisible(false);
-    setTimeout(onClose, 500);
+  const submit = async () => {
+    if (!text.trim()) return;
+    const entry = { name: name.trim() || "匿名访客", text: text.trim(), time: new Date().toLocaleDateString("zh-CN") };
+    setComments(prev => [entry, ...prev]);
+    setName(""); setText(""); setSubmitted(true);
+    setTimeout(() => setSubmitted(false), 2000);
+    await fetch("/api/mirror", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: entry.text, name: entry.name }),
+    }).catch(() => {});
   };
 
-  const typeIcon = {
-    quote: "「」",
-    memory: "♡",
-    wish: "◈",
-    thought: "∞",
-    shadow: "◌",
-    fragment: "◇",
-    "image-placeholder": "⊡",
+  const inputStyle = {
+    background: "rgba(255,255,255,0.05)", border: `1px solid ${theme.color}35`,
+    borderRadius: 8, padding: "10px 14px", color: "rgba(255,255,255,0.85)",
+    fontSize: 14, fontFamily: "'Noto Serif SC', 'Cormorant Garamond', serif",
+    outline: "none", width: "100%",
   };
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 100,
-        background: `radial-gradient(ellipse at 30% 20%, ${theme.color}18 0%, #080810 60%)`,
-        display: "flex",
-        flexDirection: "column",
-        opacity: visible ? 1 : 0,
-        transition: "opacity 0.5s ease",
-        overflowY: "auto",
-        fontFamily: "'Cormorant Garamond', 'Noto Serif SC', serif",
-      }}
-    >
-      {/* Header */}
-      <div style={{
-        padding: "32px 24px 0",
-        display: "flex",
-        alignItems: "flex-start",
-        justifyContent: "space-between",
-        flexShrink: 0,
-      }}>
-        <div>
-          <div style={{
-            fontSize: 11,
-            letterSpacing: "0.3em",
-            color: theme.color,
-            opacity: 0.7,
-            marginBottom: 6,
-            fontFamily: "'Libre Baskerville', serif",
-          }}>
-            GALLERY {String(THEMES.findIndex(t => t.id === theme.id) + 1).padStart(2, "0")}
-          </div>
-          <div style={{
-            fontSize: 44,
-            fontWeight: 300,
-            color: "#fff",
-            lineHeight: 1,
-            letterSpacing: "-0.02em",
-          }}>{theme.zh}</div>
-          <div style={{
-            fontSize: 12,
-            letterSpacing: "0.25em",
-            color: theme.color,
-            marginTop: 6,
-            opacity: 0.8,
-          }}>{theme.en}</div>
-          <div style={{
-            fontSize: 13,
-            color: "rgba(255,255,255,0.45)",
-            marginTop: 12,
-            fontStyle: "italic",
-            lineHeight: 1.6,
-          }}>{theme.desc}</div>
-        </div>
-        <button
-          onClick={handleClose}
-          style={{
-            background: "none",
-            border: "1px solid rgba(255,255,255,0.15)",
-            color: "rgba(255,255,255,0.5)",
-            width: 40,
-            height: 40,
-            borderRadius: "50%",
-            cursor: "pointer",
-            fontSize: 18,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            flexShrink: 0,
-            marginTop: 4,
-          }}
-        >×</button>
+    <div style={{ padding: "0 20px 60px" }}>
+      <div style={{ margin: "4px 0 24px", height: 1, background: `linear-gradient(90deg, ${theme.color}40, transparent)` }} />
+      <div style={{ fontSize: 10, letterSpacing: "0.3em", color: theme.color, opacity: 0.6, marginBottom: 20, fontFamily: "'Libre Baskerville', serif" }}>
+        留下你眼中的她
       </div>
+      {loading && <div style={{ fontSize: 12, color: "rgba(255,255,255,0.2)", marginBottom: 16, fontStyle: "italic" }}>加载中…</div>}
+      {!loading && comments.length > 0 && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 24 }}>
+          {comments.map((c, i) => (
+            <div key={i} style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${theme.color}20`, borderRadius: 10, padding: "14px 16px" }}>
+              <div style={{ fontSize: 11, color: theme.color, opacity: 0.65, marginBottom: 6, letterSpacing: "0.05em" }}>{c.name} · {c.time}</div>
+              <div style={{ fontSize: 14, color: "rgba(255,255,255,0.75)", lineHeight: 1.7 }}>{c.text}</div>
+            </div>
+          ))}
+        </div>
+      )}
+      {!submitted ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <input value={name} onChange={e => setName(e.target.value)} placeholder="你的名字（可选）" style={inputStyle} />
+          <textarea value={text} onChange={e => setText(e.target.value)} placeholder="写下你眼中的她……" rows={3} style={{ ...inputStyle, resize: "none", lineHeight: 1.7 }} />
+          <button onClick={submit} style={{ background: "none", border: `1px solid ${theme.color}50`, color: theme.color, padding: "11px 0", borderRadius: 8, fontSize: 11, letterSpacing: "0.25em", cursor: "pointer", fontFamily: "'Libre Baskerville', serif" }}>
+            留下印象
+          </button>
+        </div>
+      ) : (
+        <div style={{ textAlign: "center", color: theme.color, fontSize: 14, opacity: 0.8, padding: "20px 0" }}>已记录 ✦</div>
+      )}
+    </div>
+  );
+}
 
-      {/* Divider */}
-      <div style={{
-        margin: "24px 24px 0",
-        height: 1,
-        background: `linear-gradient(90deg, ${theme.color}60, transparent)`,
-        flexShrink: 0,
-      }} />
+// ── Gallery Room ────────────────────────────────────────────────────────────
+function GalleryRoom({ theme, onClose }) {
+  const [visible, setVisible] = useState(false);
+  const [activeIdx, setActiveIdx] = useState(null);
+  const [likes, setLikes] = useState({});
 
-      {/* Content cards */}
-      <div style={{
-        padding: "28px 20px 60px",
-        display: "flex",
-        flexDirection: "column",
-        gap: 16,
-      }}>
+  useEffect(() => { requestAnimationFrame(() => setVisible(true)); }, []);
+
+  useEffect(() => {
+    if (theme.id !== "imagination") return;
+    fetch("/api/likes").then(r => r.json()).then(data => setLikes(data || {})).catch(() => {});
+  }, [theme.id]);
+
+  const handleLike = async (imageId, label) => {
+    setLikes(prev => ({ ...prev, [imageId]: (prev[imageId] || 0) + 1 }));
+    await fetch("/api/likes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ imageId, label }),
+    }).catch(() => {});
+  };
+
+  const handleClose = () => { setVisible(false); setTimeout(onClose, 500); };
+
+  const typeIcon = { quote: "「」", memory: "♡", wish: "◈", thought: "∞", shadow: "◌", fragment: "◇", "image-placeholder": "⊡", song: "♪" };
+
+  return (
+    <div style={{
+      position: "fixed", inset: 0, zIndex: 100,
+      background: `radial-gradient(ellipse at 30% 20%, ${theme.color}18 0%, #080810 60%)`,
+      display: "flex", flexDirection: "column",
+      opacity: visible ? 1 : 0, transition: "opacity 0.5s ease",
+      overflowY: "auto", fontFamily: "'Cormorant Garamond', 'Noto Serif SC', serif",
+    }}>
+      <div style={{ padding: "32px 24px 0", display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexShrink: 0 }}>
+        <div>
+          <div style={{ fontSize: 11, letterSpacing: "0.3em", color: theme.color, opacity: 0.7, marginBottom: 6, fontFamily: "'Libre Baskerville', serif" }}>
+            {theme.id === "dream" ? "SECRET GALLERY" : `GALLERY ${String([...THEMES, POSSIBILITY_THEME].findIndex(t => t.id === theme.id) + 1).padStart(2, "0")}`}
+          </div>
+          <div style={{ fontSize: 44, fontWeight: 300, color: "#fff", lineHeight: 1, letterSpacing: "-0.02em" }}>{theme.zh}</div>
+          <div style={{ fontSize: 12, letterSpacing: "0.25em", color: theme.color, marginTop: 6, opacity: 0.8 }}>{theme.en}</div>
+          <div style={{ fontSize: 13, color: "rgba(255,255,255,0.45)", marginTop: 12, fontStyle: "italic", lineHeight: 1.6 }}>{theme.desc}</div>
+        </div>
+        <button onClick={handleClose} style={{ background: "none", border: "1px solid rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.5)", width: 40, height: 40, borderRadius: "50%", cursor: "pointer", fontSize: 18, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 4 }}>×</button>
+      </div>
+      <div style={{ margin: "24px 24px 0", height: 1, background: `linear-gradient(90deg, ${theme.color}60, transparent)`, flexShrink: 0 }} />
+      <div style={{ padding: "28px 20px 20px", display: "flex", flexDirection: "column", gap: 16 }}>
         {theme.content.map((item, i) => (
-          <div
-            key={i}
-            onClick={() => setActiveIdx(activeIdx === i ? null : i)}
-            style={{
-              background: activeIdx === i
-                ? `linear-gradient(135deg, ${theme.color}22, ${theme.color}0a)`
-                : "rgba(255,255,255,0.03)",
-              border: `1px solid ${activeIdx === i ? theme.color + "50" : "rgba(255,255,255,0.06)"}`,
-              borderRadius: 12,
-              padding: "20px 20px",
-              cursor: "pointer",
-              transition: "all 0.3s ease",
-              transform: `translateX(${visible ? 0 : -20}px)`,
-              opacity: visible ? 1 : 0,
-              transitionDelay: `${0.1 + i * 0.08}s`,
-            }}
-          >
-            <div style={{
-              display: "flex",
-              alignItems: "flex-start",
-              gap: 14,
-            }}>
-              <span style={{
-                color: theme.color,
-                fontSize: 16,
-                opacity: 0.7,
-                flexShrink: 0,
-                marginTop: 2,
-              }}>{typeIcon[item.type] || "·"}</span>
+          <div key={i} onClick={() => item.type !== "song" && setActiveIdx(activeIdx === i ? null : i)} style={{
+            background: activeIdx === i ? `linear-gradient(135deg, ${theme.color}22, ${theme.color}0a)` : "rgba(255,255,255,0.03)",
+            border: `1px solid ${activeIdx === i ? theme.color + "50" : "rgba(255,255,255,0.06)"}`,
+            borderRadius: 12, padding: "20px", cursor: item.type === "song" ? "default" : "pointer",
+            transition: "all 0.3s ease",
+            transform: `translateX(${visible ? 0 : -20}px)`, opacity: visible ? 1 : 0,
+            transitionDelay: `${0.1 + i * 0.08}s`,
+          }}>
+            <div style={{ display: "flex", alignItems: "flex-start", gap: 14 }}>
+              <span style={{ color: theme.color, fontSize: 16, opacity: 0.7, flexShrink: 0, marginTop: 2 }}>{typeIcon[item.type] || "·"}</span>
               <div style={{ flex: 1 }}>
                 {item.type === "image-placeholder" ? (
                   <div>
-                    <div style={{
-                      fontSize: 11,
-                      letterSpacing: "0.2em",
-                      color: theme.color,
-                      opacity: 0.6,
-                      marginBottom: 8,
-                    }}>{item.label}</div>
-                    <div style={{
-                      border: `1px dashed ${theme.color}40`,
-                      borderRadius: 8,
-                      height: 100,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      color: "rgba(255,255,255,0.2)",
-                      fontSize: 12,
-                      fontStyle: "italic",
-                    }}>{item.hint}</div>
+                    <div style={{ fontSize: 11, letterSpacing: "0.2em", color: theme.color, opacity: 0.6, marginBottom: 8 }}>{item.label}</div>
+                    <div style={{ border: `1px dashed ${theme.color}40`, borderRadius: 8, height: 100, display: "flex", alignItems: "center", justifyContent: "center", color: "rgba(255,255,255,0.2)", fontSize: 12, fontStyle: "italic" }}>{item.hint}</div>
+                    <button
+                      onClick={e => { e.stopPropagation(); handleLike(item.label, item.hint); }}
+                      style={{
+                        marginTop: 10, background: "none",
+                        border: `1px solid ${theme.color}30`,
+                        color: theme.color, borderRadius: 20,
+                        padding: "5px 14px", fontSize: 12,
+                        cursor: "pointer", display: "flex", alignItems: "center", gap: 6,
+                        transition: "all 0.2s ease",
+                      }}
+                    >
+                      <span>♡</span>
+                      <span>{likes[item.label] || 0}</span>
+                    </button>
+                  </div>
+                ) : item.type === "song" ? (
+                  <div>
+                    <div style={{ fontSize: 16, fontWeight: 400, color: "rgba(255,255,255,0.92)", marginBottom: 5 }}>{item.title}</div>
+                    <div style={{ fontSize: 11, letterSpacing: "0.2em", color: theme.color, opacity: 0.75, marginBottom: 10 }}>{item.artist}</div>
+                    <p style={{ margin: 0, fontSize: 14, lineHeight: 1.75, color: "rgba(255,255,255,0.55)", fontStyle: "italic" }}>{item.desc}</p>
                   </div>
                 ) : (
-                  <p style={{
-                    margin: 0,
-                    fontSize: 16,
-                    lineHeight: 1.75,
-                    color: "rgba(255,255,255,0.82)",
-                    fontWeight: 300,
-                    letterSpacing: "0.02em",
-                  }}>{item.text}</p>
+                  <p style={{ margin: 0, fontSize: 16, lineHeight: 1.75, color: "rgba(255,255,255,0.82)", fontWeight: 300, letterSpacing: "0.02em" }}>{item.text}</p>
                 )}
               </div>
             </div>
           </div>
         ))}
       </div>
-
-      {/* Accent glyph background */}
-      <div style={{
-        position: "fixed",
-        right: -20,
-        bottom: 40,
-        fontSize: 180,
-        color: theme.color,
-        opacity: 0.03,
-        pointerEvents: "none",
-        fontFamily: "serif",
-        lineHeight: 1,
-      }}>{theme.glyph}</div>
+      {theme.id === "mirror" && <MirrorCommentSection theme={theme} />}
+      {theme.id !== "mirror" && <div style={{ height: 60 }} />}
+      <div style={{ position: "fixed", right: -20, bottom: 40, fontSize: 180, color: theme.color, opacity: 0.03, pointerEvents: "none", fontFamily: "serif", lineHeight: 1 }}>{theme.glyph}</div>
     </div>
   );
 }
 
-function FloatingDoor({ theme, scrollY, baseY, index, onEnter }) {
+// ── Birthday Cake ───────────────────────────────────────────────────────────
+function BirthdayCake({ onWishSubmitted }) {
+  const [lit, setLit] = useState(false);
+  const [showMessage, setShowMessage] = useState(false);
+  const [showWish, setShowWish] = useState(false);
+  const [wishText, setWishText] = useState("");
+  const [submitted, setSubmitted] = useState(() => {
+    try { return !!localStorage.getItem("museum-birthday-wish"); } catch { return false; }
+  });
+  const [flickerOn, setFlickerOn] = useState(true);
+
+  // Candle flame flicker
+  useEffect(() => {
+    if (!lit) return;
+    const t = setInterval(() => setFlickerOn(v => Math.random() > 0.15 ? true : !v), 120);
+    return () => clearInterval(t);
+  }, [lit]);
+
+  const lightCandle = () => {
+    if (lit) return;
+    setLit(true);
+    setTimeout(() => setShowMessage(true), 800);
+    setTimeout(() => setShowWish(true), 1600);
+  };
+
+  const submitWish = async () => {
+    if (!wishText.trim()) return;
+    setSubmitted(true);
+    onWishSubmitted();
+    try { localStorage.setItem("museum-birthday-wish", "1"); } catch {}
+    await fetch("/api/wish", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: wishText.trim() }),
+    }).catch(() => {});
+  };
+
+  const flameColor = flickerOn ? "#FFD700" : "#FFA500";
+
+  return (
+    <div style={{
+      position: "absolute", left: "50%", transform: "translateX(-50%)",
+      top: 5900, width: 260, textAlign: "center",
+      fontFamily: "'Cormorant Garamond', 'Noto Serif SC', serif",
+    }}>
+      {/* Cake SVG */}
+      <div style={{ position: "relative", display: "inline-block", cursor: lit ? "default" : "pointer" }}>
+        <svg width="180" height="160" viewBox="0 0 180 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+          {/* Plate */}
+          <ellipse cx="90" cy="148" rx="78" ry="8" fill="rgba(255,255,255,0.06)" />
+          {/* Cake bottom layer */}
+          <rect x="22" y="98" width="136" height="48" rx="6" fill="#2a1a2e" stroke="rgba(200,162,255,0.25)" strokeWidth="1" />
+          {/* Frosting bottom */}
+          <path d="M22 104 Q34 96 46 104 Q58 96 70 104 Q82 96 94 104 Q106 96 118 104 Q130 96 142 104 Q154 96 158 104 L158 98 Q142 90 128 98 Q114 90 100 98 Q86 90 72 98 Q58 90 44 98 Q30 90 22 98 Z" fill="rgba(200,162,255,0.15)" />
+          {/* Cake top layer */}
+          <rect x="38" y="62" width="104" height="40" rx="5" fill="#1e1228" stroke="rgba(200,162,255,0.2)" strokeWidth="1" />
+          {/* Frosting top */}
+          <path d="M38 68 Q50 60 62 68 Q74 60 86 68 Q98 60 110 68 Q122 60 134 68 Q142 60 142 68 L142 62 Q128 54 114 62 Q100 54 86 62 Q72 54 58 62 Q44 54 38 62 Z" fill="rgba(200,162,255,0.12)" />
+          {/* Candle */}
+          <rect x="83" y="30" width="14" height="36" rx="3" fill="#3d2050" stroke="rgba(200,162,255,0.3)" strokeWidth="1" />
+          {/* Candle stripes */}
+          <line x1="83" y1="42" x2="97" y2="42" stroke="rgba(200,162,255,0.2)" strokeWidth="1.5" />
+          <line x1="83" y1="52" x2="97" y2="52" stroke="rgba(200,162,255,0.2)" strokeWidth="1.5" />
+          {/* Wick */}
+          <line x1="90" y1="30" x2="90" y2="24" stroke="rgba(255,255,255,0.5)" strokeWidth="1.5" strokeLinecap="round" />
+
+          {/* Flame (only when lit) */}
+          {lit && (
+            <g>
+              {/* Outer glow */}
+              <ellipse cx="90" cy="18" rx="12" ry="14" fill={flameColor} opacity="0.15" />
+              {/* Flame body */}
+              <path d="M90 28 C86 22 84 16 88 10 C89 7 90 4 90 2 C90 4 91 7 92 10 C96 16 94 22 90 28 Z" fill={flameColor} opacity={flickerOn ? 0.95 : 0.7} />
+              {/* Inner flame */}
+              <path d="M90 26 C88 22 87 18 89 13 C89.5 11 90 9 90 8 C90 9 90.5 11 91 13 C93 18 92 22 90 26 Z" fill="#FFF8DC" opacity={flickerOn ? 0.9 : 0.6} />
+            </g>
+          )}
+
+          {/* Click target on wick (when not lit) */}
+          {!lit && (
+            <ellipse cx="90" cy="24" rx="14" ry="14" fill="transparent" onClick={lightCandle} style={{ cursor: "pointer" }} />
+          )}
+        </svg>
+
+        {/* Glow behind cake when lit */}
+        {lit && (
+          <div style={{
+            position: "absolute", top: 0, left: "50%", transform: "translateX(-50%)",
+            width: 80, height: 80,
+            background: "radial-gradient(ellipse, rgba(255,215,0,0.18) 0%, transparent 70%)",
+            pointerEvents: "none",
+            transition: "opacity 0.8s ease",
+          }} />
+        )}
+      </div>
+
+      {/* Hint text when not lit */}
+      {!lit && (
+        <div onClick={lightCandle} style={{ marginTop: 8, fontSize: 11, letterSpacing: "0.2em", color: "rgba(255,255,255,0.2)", cursor: "pointer", fontFamily: "'Libre Baskerville', serif" }}>
+          点燃蜡烛
+        </div>
+      )}
+
+      {/* Birthday message */}
+      {showMessage && (
+        <div style={{
+          marginTop: 24,
+          fontSize: 16,
+          color: "rgba(255,215,0,0.85)",
+          letterSpacing: "0.05em",
+          lineHeight: 1.8,
+          fontStyle: "italic",
+          animation: "fadeUp 1s ease both",
+        }}>
+          2026年4月12日<br />
+          <span style={{ fontSize: 18, color: "rgba(255,230,100,0.95)" }}>祝她生日快乐</span>
+        </div>
+      )}
+
+      {/* Wish input */}
+      {showWish && !submitted && (
+        <div style={{ marginTop: 24, animation: "fadeUp 0.8s ease both" }}>
+          <div style={{ fontSize: 10, letterSpacing: "0.25em", color: "rgba(255,215,0,0.4)", marginBottom: 12, fontFamily: "'Libre Baskerville', serif" }}>
+            写下你的祝福
+          </div>
+          <textarea
+            value={wishText}
+            onChange={e => setWishText(e.target.value)}
+            placeholder="送给她的话……"
+            rows={3}
+            style={{
+              width: "100%", background: "rgba(255,215,0,0.04)",
+              border: "1px solid rgba(255,215,0,0.2)", borderRadius: 8,
+              padding: "10px 14px", color: "rgba(255,255,255,0.8)",
+              fontSize: 14, fontFamily: "'Noto Serif SC', serif",
+              outline: "none", resize: "none", lineHeight: 1.7,
+            }}
+          />
+          <button
+            onClick={submitWish}
+            style={{
+              marginTop: 10, width: "100%", background: "none",
+              border: "1px solid rgba(255,215,0,0.35)", color: "rgba(255,215,0,0.8)",
+              padding: "11px 0", borderRadius: 8, fontSize: 11,
+              letterSpacing: "0.25em", cursor: "pointer",
+              fontFamily: "'Libre Baskerville', serif",
+            }}
+          >
+            送出祝福
+          </button>
+        </div>
+      )}
+
+      {/* After submission */}
+      {submitted && showMessage && (
+        <div style={{ marginTop: 20, fontSize: 12, color: "rgba(255,215,0,0.45)", letterSpacing: "0.15em", fontStyle: "italic", animation: "fadeUp 0.8s ease both" }}>
+          祝福已送达 ✦
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Possibility Door (secret, unlocked only after birthday wish) ─────────────
+function PossibilityDoor({ unlocked, onEnter }) {
   const [isLit, setIsLit] = useState(false);
   const [pulse, setPulse] = useState(false);
-  const doorRef = useRef(null);
+  const theme = POSSIBILITY_THEME;
+  const doorW = 160;
+  const doorH = doorW * 2.1;
+  const offsetX = (window.innerWidth - doorW) / 2;
 
+  useEffect(() => {
+    if (!unlocked) return;
+    const interval = setInterval(() => {
+      if (Math.random() > 0.55) {
+        setIsLit(true);
+        setPulse(true);
+        setTimeout(() => setPulse(false), 1200);
+        setTimeout(() => setIsLit(false), 3000 + Math.random() * 2000);
+      }
+    }, 1500 + Math.random() * 1500);
+    return () => clearInterval(interval);
+  }, [unlocked]);
+
+  return (
+    <div
+      onClick={() => unlocked && isLit && onEnter(theme)}
+      style={{
+        position: "absolute", left: offsetX, top: 6340,
+        width: doorW, height: doorH,
+        cursor: unlocked && isLit ? "pointer" : "default",
+      }}
+    >
+      <div style={{
+        position: "absolute", inset: 0,
+        border: `2px solid ${isLit ? theme.color : "rgba(255,255,255,0.04)"}`,
+        borderRadius: "50% 50% 0 0 / 20% 20% 0 0",
+        transition: "border-color 0.8s ease, box-shadow 0.8s ease",
+        boxShadow: isLit ? `0 0 24px ${theme.color}70, inset 0 0 30px ${theme.color}18` : "none",
+      }} />
+      <div style={{
+        position: "absolute", inset: 4,
+        background: isLit ? `radial-gradient(ellipse at 50% 80%, ${theme.color}22, transparent 70%)` : "rgba(0,0,0,0.5)",
+        borderRadius: "46% 46% 0 0 / 18% 18% 0 0",
+        transition: "background 0.8s ease",
+      }} />
+      <div style={{
+        position: "absolute", top: "35%", left: "50%",
+        transform: "translate(-50%, -50%)",
+        fontSize: doorW * 0.28,
+        color: isLit ? theme.color : "rgba(255,255,255,0.04)",
+        transition: "color 0.8s ease",
+        fontFamily: "serif",
+        animation: pulse ? "doorPulse 1.2s ease" : "none",
+      }}>{theme.glyph}</div>
+      <div style={{
+        position: "absolute", bottom: -28, left: "50%",
+        transform: "translateX(-50%)",
+        fontSize: 10, letterSpacing: "0.25em",
+        color: isLit ? theme.color : "rgba(255,255,255,0.06)",
+        whiteSpace: "nowrap",
+        transition: "color 0.8s ease",
+        fontFamily: "'Libre Baskerville', serif",
+      }}>{theme.zh}</div>
+      <div style={{
+        position: "absolute", bottom: 0, left: -8, right: -8, height: 1,
+        background: isLit ? `linear-gradient(90deg, transparent, ${theme.color}80, transparent)` : "rgba(255,255,255,0.02)",
+        transition: "background 0.8s ease",
+      }} />
+    </div>
+  );
+}
+
+// ── Dark decorative door ────────────────────────────────────────────────────
+function DarkDoor({ index, baseY }) {
+  const doorW = DOOR_WIDTHS[(index * 3 + 1) % DOOR_WIDTHS.length];
+  const doorH = doorW * 2.1;
+  const offsetX = (((index * 73.1 + 29) % 100) / 100) * (window.innerWidth - doorW - 32) + 16;
+  return (
+    <div style={{ position: "absolute", left: offsetX, top: baseY, width: doorW, height: doorH, pointerEvents: "none" }}>
+      <div style={{ position: "absolute", inset: 0, border: "1px solid rgba(255,255,255,0.03)", borderRadius: "50% 50% 0 0 / 20% 20% 0 0" }} />
+      <div style={{ position: "absolute", inset: 4, background: "rgba(0,0,0,0.45)", borderRadius: "46% 46% 0 0 / 18% 18% 0 0" }} />
+      <div style={{ position: "absolute", bottom: 0, left: -8, right: -8, height: 1, background: "rgba(255,255,255,0.02)" }} />
+    </div>
+  );
+}
+
+// ── Floating lit door ───────────────────────────────────────────────────────
+function FloatingDoor({ theme, baseY, index, onEnter }) {
+  const [isLit, setIsLit] = useState(false);
+  const [pulse, setPulse] = useState(false);
   const doorW = DOOR_WIDTHS[index % DOOR_WIDTHS.length];
   const doorH = doorW * 2.1;
 
   useEffect(() => {
     const interval = setInterval(() => {
-      const chance = Math.random();
-      if (chance > 0.65) {
-        setIsLit(true);
-        setPulse(true);
+      if (Math.random() > 0.65) {
+        setIsLit(true); setPulse(true);
         setTimeout(() => setPulse(false), 1200);
         setTimeout(() => setIsLit(false), 3000 + Math.random() * 2000);
       }
@@ -323,94 +557,29 @@ function FloatingDoor({ theme, scrollY, baseY, index, onEnter }) {
   const offsetX = ((index * 137.5) % 1) * (window.innerWidth - doorW - 32) + 16;
 
   return (
-    <div
-      ref={doorRef}
-      onClick={() => isLit && onEnter(theme)}
-      style={{
-        position: "absolute",
-        left: offsetX,
-        top: baseY,
-        width: doorW,
-        height: doorH,
-        cursor: isLit ? "pointer" : "default",
-        transition: "transform 0.3s ease",
-      }}
-    >
-      {/* Door frame */}
-      <div style={{
-        position: "absolute",
-        inset: 0,
-        border: `2px solid ${isLit ? theme.color : "rgba(255,255,255,0.08)"}`,
-        borderRadius: "50% 50% 0 0 / 20% 20% 0 0",
-        transition: "border-color 0.6s ease, box-shadow 0.6s ease",
-        boxShadow: isLit
-          ? `0 0 20px ${theme.color}60, inset 0 0 30px ${theme.color}15`
-          : "none",
-      }} />
-
-      {/* Door panel fill */}
-      <div style={{
-        position: "absolute",
-        inset: 4,
-        background: isLit
-          ? `radial-gradient(ellipse at 50% 80%, ${theme.color}20, transparent 70%)`
-          : "rgba(0,0,0,0.3)",
-        borderRadius: "46% 46% 0 0 / 18% 18% 0 0",
-        transition: "background 0.6s ease",
-      }} />
-
-      {/* Glyph */}
-      <div style={{
-        position: "absolute",
-        top: "35%",
-        left: "50%",
-        transform: "translate(-50%, -50%)",
-        fontSize: doorW * 0.28,
-        color: isLit ? theme.color : "rgba(255,255,255,0.08)",
-        transition: "color 0.6s ease, opacity 0.6s ease",
-        opacity: isLit ? 1 : 0.4,
-        fontFamily: "serif",
-        animation: pulse ? "doorPulse 1.2s ease" : "none",
-      }}>{theme.glyph}</div>
-
-      {/* Label */}
-      <div style={{
-        position: "absolute",
-        bottom: -28,
-        left: "50%",
-        transform: "translateX(-50%)",
-        fontSize: 10,
-        letterSpacing: "0.25em",
-        color: isLit ? theme.color : "rgba(255,255,255,0.2)",
-        whiteSpace: "nowrap",
-        transition: "color 0.6s ease",
-        fontFamily: "'Libre Baskerville', serif",
-      }}>{theme.zh}</div>
-
-      {/* Threshold line */}
-      <div style={{
-        position: "absolute",
-        bottom: 0,
-        left: -8,
-        right: -8,
-        height: 1,
-        background: isLit
-          ? `linear-gradient(90deg, transparent, ${theme.color}80, transparent)`
-          : "rgba(255,255,255,0.05)",
-        transition: "background 0.6s ease",
-      }} />
+    <div onClick={() => isLit && onEnter(theme)} style={{ position: "absolute", left: offsetX, top: baseY, width: doorW, height: doorH, cursor: isLit ? "pointer" : "default" }}>
+      <div style={{ position: "absolute", inset: 0, border: `2px solid ${isLit ? theme.color : "rgba(255,255,255,0.08)"}`, borderRadius: "50% 50% 0 0 / 20% 20% 0 0", transition: "border-color 0.6s ease, box-shadow 0.6s ease", boxShadow: isLit ? `0 0 20px ${theme.color}60, inset 0 0 30px ${theme.color}15` : "none" }} />
+      <div style={{ position: "absolute", inset: 4, background: isLit ? `radial-gradient(ellipse at 50% 80%, ${theme.color}20, transparent 70%)` : "rgba(0,0,0,0.3)", borderRadius: "46% 46% 0 0 / 18% 18% 0 0", transition: "background 0.6s ease" }} />
+      <div style={{ position: "absolute", top: "35%", left: "50%", transform: "translate(-50%, -50%)", fontSize: doorW * 0.28, color: isLit ? theme.color : "rgba(255,255,255,0.08)", transition: "color 0.6s ease", fontFamily: "serif", animation: pulse ? "doorPulse 1.2s ease" : "none" }}>{theme.glyph}</div>
+      <div style={{ position: "absolute", bottom: -28, left: "50%", transform: "translateX(-50%)", fontSize: 10, letterSpacing: "0.25em", color: isLit ? theme.color : "rgba(255,255,255,0.2)", whiteSpace: "nowrap", transition: "color 0.6s ease", fontFamily: "'Libre Baskerville', serif" }}>{theme.zh}</div>
+      <div style={{ position: "absolute", bottom: 0, left: -8, right: -8, height: 1, background: isLit ? `linear-gradient(90deg, transparent, ${theme.color}80, transparent)` : "rgba(255,255,255,0.05)", transition: "background 0.6s ease" }} />
     </div>
   );
 }
 
+// ── Main Museum ─────────────────────────────────────────────────────────────
 export default function Museum() {
   const [activeRoom, setActiveRoom] = useState(null);
   const [scrollY, setScrollY] = useState(0);
   const [entered, setEntered] = useState(false);
+  const [possibilityUnlocked, setPossibilityUnlocked] = useState(() => {
+    try { return !!localStorage.getItem("museum-birthday-wish"); } catch { return false; }
+  });
   const containerRef = useRef(null);
 
-  const TOTAL_HEIGHT = 4200;
-  const doorPositions = THEMES.map((_, i) => 180 + i * 580 + (i % 2) * 80);
+  const TOTAL_HEIGHT = 7400;
+  const doorPositions = THEMES.map((_, i) => 280 + i * 680 + (i % 2) * 100);
+  const darkDoorPositions = [580, 2080, 4600];
 
   useEffect(() => {
     const el = containerRef.current;
@@ -420,130 +589,40 @@ export default function Museum() {
     return () => el.removeEventListener("scroll", handler);
   }, []);
 
-  // Fog particles
   const [particles] = useState(() =>
     Array.from({ length: 18 }, (_, i) => ({
-      id: i,
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      size: 40 + Math.random() * 120,
-      speed: 0.3 + Math.random() * 0.5,
+      id: i, x: Math.random() * 100, y: Math.random() * 100,
+      size: 40 + Math.random() * 120, speed: 0.3 + Math.random() * 0.5,
       opacity: 0.02 + Math.random() * 0.04,
     }))
   );
 
   if (!entered) {
     return (
-      <div style={{
-        width: "100vw",
-        height: "100vh",
-        background: "#07070f",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        fontFamily: "'Cormorant Garamond', 'Noto Serif SC', serif",
-        overflow: "hidden",
-        position: "relative",
-      }}>
+      <div style={{ width: "100vw", height: "100vh", background: "#07070f", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontFamily: "'Cormorant Garamond', 'Noto Serif SC', serif", overflow: "hidden", position: "relative" }}>
         <style>{`
           @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Libre+Baskerville:ital@0;1&family=Noto+Serif+SC:wght@300;400&display=swap');
           @keyframes doorPulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
           @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
-          @keyframes shimmer { 0%,100%{opacity:0.5} 50%{opacity:1} }
           @keyframes fogDrift { 0%{transform:translateX(0)} 100%{transform:translateX(30px)} }
         `}</style>
-        <div style={{
-          position: "absolute",
-          inset: 0,
-          background: "radial-gradient(ellipse at 50% 40%, #1a0a2e 0%, #07070f 70%)",
-        }} />
-
-        {/* Light rays */}
+        <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 40%, #1a0a2e 0%, #07070f 70%)" }} />
         {[...Array(5)].map((_, i) => (
-          <div key={i} style={{
-            position: "absolute",
-            top: 0,
-            left: `${15 + i * 18}%`,
-            width: 1,
-            height: "60%",
-            background: `linear-gradient(180deg, rgba(180,120,255,${0.03 + i * 0.01}), transparent)`,
-            transform: `rotate(${-8 + i * 4}deg)`,
-            transformOrigin: "top center",
-          }} />
+          <div key={i} style={{ position: "absolute", top: 0, left: `${15 + i * 18}%`, width: 1, height: "60%", background: `linear-gradient(180deg, rgba(180,120,255,${0.03 + i * 0.01}), transparent)`, transform: `rotate(${-8 + i * 4}deg)`, transformOrigin: "top center" }} />
         ))}
-
-        <div style={{
-          position: "relative",
-          textAlign: "center",
-          animation: "fadeUp 1.2s ease both",
-        }}>
-          <div style={{
-            fontSize: 10,
-            letterSpacing: "0.5em",
-            color: "rgba(200,162,255,0.5)",
-            marginBottom: 20,
-            fontFamily: "'Libre Baskerville', serif",
-          }}>A PERSONAL EXHIBITION</div>
-
-          <div style={{
-            fontSize: 52,
-            fontWeight: 300,
-            color: "#fff",
-            lineHeight: 1.1,
-            letterSpacing: "-0.02em",
-            marginBottom: 8,
-          }}>数字展馆</div>
-
-          <div style={{
-            fontSize: 13,
-            letterSpacing: "0.3em",
-            color: "rgba(255,255,255,0.25)",
-            marginBottom: 48,
-          }}>DIGITAL MUSEUM</div>
-
-          <div style={{
-            width: 40,
-            height: 1,
-            background: "rgba(200,162,255,0.4)",
-            margin: "0 auto 48px",
-          }} />
-
-          <div style={{
-            fontSize: 14,
-            color: "rgba(255,255,255,0.4)",
-            marginBottom: 8,
-            fontStyle: "italic",
-            lineHeight: 1.7,
-          }}>
-            六座展厅，六种存在的切面<br/>
+        <div style={{ position: "relative", textAlign: "center", animation: "fadeUp 1.2s ease both" }}>
+          <div style={{ fontSize: 10, letterSpacing: "0.5em", color: "rgba(200,162,255,0.5)", marginBottom: 20, fontFamily: "'Libre Baskerville', serif" }}>A PERSONAL EXHIBITION</div>
+          <div style={{ fontSize: 52, fontWeight: 300, color: "#fff", lineHeight: 1.1, letterSpacing: "-0.02em", marginBottom: 8 }}>数字展馆</div>
+          <div style={{ fontSize: 13, letterSpacing: "0.3em", color: "rgba(255,255,255,0.25)", marginBottom: 48 }}>DIGITAL MUSEUM</div>
+          <div style={{ width: 40, height: 1, background: "rgba(200,162,255,0.4)", margin: "0 auto 48px" }} />
+          <div style={{ fontSize: 14, color: "rgba(255,255,255,0.4)", marginBottom: 8, fontStyle: "italic", lineHeight: 1.7 }}>
+            八座展厅，八种存在的切面<br />
             <span style={{ fontSize: 12, opacity: 0.6 }}>滚动廊道，等待发光的门</span>
           </div>
-
           <div style={{ marginTop: 52, animation: "fadeUp 1.2s ease 0.4s both", opacity: 0 }}>
-            <button
-              onClick={() => setEntered(true)}
-              style={{
-                background: "none",
-                border: "1px solid rgba(200,162,255,0.35)",
-                color: "rgba(200,162,255,0.85)",
-                padding: "14px 40px",
-                fontSize: 11,
-                letterSpacing: "0.3em",
-                cursor: "pointer",
-                borderRadius: 2,
-                fontFamily: "'Libre Baskerville', serif",
-                transition: "all 0.3s ease",
-              }}
-              onMouseEnter={e => {
-                e.target.style.background = "rgba(200,162,255,0.08)";
-                e.target.style.borderColor = "rgba(200,162,255,0.6)";
-              }}
-              onMouseLeave={e => {
-                e.target.style.background = "none";
-                e.target.style.borderColor = "rgba(200,162,255,0.35)";
-              }}
-            >
+            <button onClick={() => setEntered(true)} style={{ background: "none", border: "1px solid rgba(200,162,255,0.35)", color: "rgba(200,162,255,0.85)", padding: "14px 40px", fontSize: 11, letterSpacing: "0.3em", cursor: "pointer", borderRadius: 2, fontFamily: "'Libre Baskerville', serif", transition: "all 0.3s ease" }}
+              onMouseEnter={e => { e.target.style.background = "rgba(200,162,255,0.08)"; e.target.style.borderColor = "rgba(200,162,255,0.6)"; }}
+              onMouseLeave={e => { e.target.style.background = "none"; e.target.style.borderColor = "rgba(200,162,255,0.35)"; }}>
               进入展馆
             </button>
           </div>
@@ -561,196 +640,68 @@ export default function Museum() {
         @keyframes fogDrift { 0%{transform:translateX(0) translateY(0)} 50%{transform:translateX(15px) translateY(-8px)} 100%{transform:translateX(0) translateY(0)} }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         ::-webkit-scrollbar { display: none; }
+        input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.25); }
       `}</style>
 
-      {/* Scrollable corridor */}
-      <div
-        ref={containerRef}
-        style={{
-          position: "absolute",
-          inset: 0,
-          overflowY: "scroll",
-          scrollbarWidth: "none",
-        }}
-      >
-        <div style={{
-          height: TOTAL_HEIGHT,
-          position: "relative",
-          background: `
-            linear-gradient(180deg,
-              #07070f 0%,
-              #0c0820 8%,
-              #080818 20%,
-              #0a0a18 40%,
-              #080814 60%,
-              #060610 100%
-            )
-          `,
-        }}>
+      <div ref={containerRef} style={{ position: "absolute", inset: 0, overflowY: "scroll", scrollbarWidth: "none" }}>
+        <div style={{ height: TOTAL_HEIGHT, position: "relative", background: "linear-gradient(180deg, #07070f 0%, #0c0820 8%, #080818 20%, #0a0a18 40%, #080814 60%, #060610 100%)" }}>
 
-          {/* Ceiling perspective lines */}
+          {/* Ceiling lines */}
           {[...Array(7)].map((_, i) => (
-            <div key={i} style={{
-              position: "fixed",
-              top: 0,
-              left: `${50 + (i - 3) * 14}%`,
-              width: 1,
-              height: "100vh",
-              background: `linear-gradient(180deg, rgba(255,255,255,${0.04 - i * 0.004}), transparent 60%)`,
-              transformOrigin: "top center",
-              transform: `perspective(400px) rotateX(5deg)`,
-              pointerEvents: "none",
-            }} />
+            <div key={i} style={{ position: "fixed", top: 0, left: `${50 + (i - 3) * 14}%`, width: 1, height: "100vh", background: `linear-gradient(180deg, rgba(255,255,255,${0.04 - i * 0.004}), transparent 60%)`, transformOrigin: "top center", transform: "perspective(400px) rotateX(5deg)", pointerEvents: "none" }} />
           ))}
-
           {/* Floor lines */}
           {[...Array(5)].map((_, i) => (
-            <div key={i} style={{
-              position: "fixed",
-              bottom: 0,
-              left: `${50 + (i - 2) * 16}%`,
-              width: 1,
-              height: "40vh",
-              background: `linear-gradient(0deg, rgba(255,255,255,0.03), transparent)`,
-              pointerEvents: "none",
-            }} />
+            <div key={i} style={{ position: "fixed", bottom: 0, left: `${50 + (i - 2) * 16}%`, width: 1, height: "40vh", background: "linear-gradient(0deg, rgba(255,255,255,0.03), transparent)", pointerEvents: "none" }} />
           ))}
-
-          {/* Ambient glow moving with scroll */}
-          <div style={{
-            position: "fixed",
-            top: "40%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            width: "60vw",
-            height: "60vh",
-            background: "radial-gradient(ellipse, rgba(100,60,180,0.06) 0%, transparent 70%)",
-            pointerEvents: "none",
-          }} />
+          {/* Ambient glow */}
+          <div style={{ position: "fixed", top: "40%", left: "50%", transform: "translate(-50%, -50%)", width: "60vw", height: "60vh", background: "radial-gradient(ellipse, rgba(100,60,180,0.06) 0%, transparent 70%)", pointerEvents: "none" }} />
 
           {/* Fog particles */}
           {particles.map(p => (
-            <div key={p.id} style={{
-              position: "absolute",
-              left: `${p.x}%`,
-              top: `${p.y * (TOTAL_HEIGHT / 100)}px`,
-              width: p.size,
-              height: p.size,
-              borderRadius: "50%",
-              background: "radial-gradient(circle, rgba(150,100,255,0.08), transparent 70%)",
-              opacity: p.opacity,
-              animation: `fogDrift ${6 + p.speed * 4}s ease-in-out infinite`,
-              animationDelay: `${p.id * 0.7}s`,
-              pointerEvents: "none",
-            }} />
+            <div key={p.id} style={{ position: "absolute", left: `${p.x}%`, top: `${p.y * (TOTAL_HEIGHT / 100)}px`, width: p.size, height: p.size, borderRadius: "50%", background: "radial-gradient(circle, rgba(150,100,255,0.08), transparent 70%)", opacity: p.opacity, animation: `fogDrift ${6 + p.speed * 4}s ease-in-out infinite`, animationDelay: `${p.id * 0.7}s`, pointerEvents: "none" }} />
           ))}
 
-          {/* Corridor wall marks */}
-          {[...Array(20)].map((_, i) => (
-            <div key={i} style={{
-              position: "absolute",
-              left: i % 2 === 0 ? 12 : "auto",
-              right: i % 2 !== 0 ? 12 : "auto",
-              top: 120 + i * 200,
-              width: 1,
-              height: 40,
-              background: "rgba(255,255,255,0.04)",
-            }} />
+          {/* Wall marks */}
+          {[...Array(34)].map((_, i) => (
+            <div key={i} style={{ position: "absolute", left: i % 2 === 0 ? 12 : "auto", right: i % 2 !== 0 ? 12 : "auto", top: 120 + i * 210, width: 1, height: 40, background: "rgba(255,255,255,0.04)" }} />
           ))}
 
           {/* Scroll hint */}
-          <div style={{
-            position: "fixed",
-            bottom: 32,
-            left: "50%",
-            transform: "translateX(-50%)",
-            textAlign: "center",
-            pointerEvents: "none",
-            opacity: scrollY < 80 ? 1 : 0,
-            transition: "opacity 0.5s ease",
-          }}>
-            <div style={{
-              fontSize: 10,
-              letterSpacing: "0.3em",
-              color: "rgba(255,255,255,0.25)",
-              fontFamily: "'Libre Baskerville', serif",
-            }}>向下滚动，等待发光</div>
-            <div style={{
-              marginTop: 8,
-              width: 1,
-              height: 24,
-              background: "linear-gradient(180deg, rgba(255,255,255,0.2), transparent)",
-              margin: "8px auto 0",
-              animation: "fadeUp 1.5s ease infinite",
-            }} />
+          <div style={{ position: "fixed", bottom: 32, left: "50%", transform: "translateX(-50%)", textAlign: "center", pointerEvents: "none", opacity: scrollY < 80 ? 1 : 0, transition: "opacity 0.5s ease" }}>
+            <div style={{ fontSize: 10, letterSpacing: "0.3em", color: "rgba(255,255,255,0.25)", fontFamily: "'Libre Baskerville', serif" }}>向下滚动，等待发光</div>
+            <div style={{ marginTop: 8, width: 1, height: 24, background: "linear-gradient(180deg, rgba(255,255,255,0.2), transparent)", margin: "8px auto 0", animation: "fadeUp 1.5s ease infinite" }} />
           </div>
 
           {/* Title */}
-          <div style={{
-            position: "relative",
-            textAlign: "center",
-            paddingTop: 60,
-            paddingBottom: 40,
-            fontFamily: "'Cormorant Garamond', 'Noto Serif SC', serif",
-          }}>
-            <div style={{
-              fontSize: 10,
-              letterSpacing: "0.5em",
-              color: "rgba(200,162,255,0.4)",
-              marginBottom: 12,
-              fontFamily: "'Libre Baskerville', serif",
-            }}>DIGITAL MUSEUM · 数字展馆</div>
-            <div style={{
-              fontSize: 28,
-              fontWeight: 300,
-              color: "rgba(255,255,255,0.8)",
-              letterSpacing: "0.05em",
-            }}>无尽连廊</div>
+          <div style={{ position: "relative", textAlign: "center", paddingTop: 60, paddingBottom: 40, fontFamily: "'Cormorant Garamond', 'Noto Serif SC', serif" }}>
+            <div style={{ fontSize: 10, letterSpacing: "0.5em", color: "rgba(200,162,255,0.4)", marginBottom: 12, fontFamily: "'Libre Baskerville', serif" }}>DIGITAL MUSEUM · 数字展馆</div>
+            <div style={{ fontSize: 28, fontWeight: 300, color: "rgba(255,255,255,0.8)", letterSpacing: "0.05em" }}>无尽连廊</div>
           </div>
 
-          {/* DOORS */}
+          {/* Regular lit doors */}
           {THEMES.map((theme, i) => (
-            <FloatingDoor
-              key={theme.id}
-              theme={theme}
-              scrollY={scrollY}
-              baseY={doorPositions[i]}
-              index={i}
-              onEnter={(t) => setActiveRoom(t)}
-            />
+            <FloatingDoor key={theme.id} theme={theme} baseY={doorPositions[i]} index={i} onEnter={t => setActiveRoom(t)} />
           ))}
 
+          {/* Dark decorative doors */}
+          {darkDoorPositions.map((baseY, i) => <DarkDoor key={`dark-${i}`} index={i} baseY={baseY} />)}
+
+          {/* Birthday cake */}
+          <BirthdayCake onWishSubmitted={() => setPossibilityUnlocked(true)} />
+
+          {/* Possibility door — only below cake, only lights after wish */}
+          <PossibilityDoor unlocked={possibilityUnlocked} onEnter={t => setActiveRoom(t)} />
+
           {/* End of corridor */}
-          <div style={{
-            position: "absolute",
-            bottom: 80,
-            left: "50%",
-            transform: "translateX(-50%)",
-            textAlign: "center",
-          }}>
-            <div style={{
-              width: 40,
-              height: 1,
-              background: "rgba(255,255,255,0.08)",
-              margin: "0 auto 16px",
-            }} />
-            <div style={{
-              fontSize: 10,
-              letterSpacing: "0.3em",
-              color: "rgba(255,255,255,0.12)",
-              fontFamily: "'Libre Baskerville', serif",
-            }}>FIN</div>
+          <div style={{ position: "absolute", bottom: 80, left: "50%", transform: "translateX(-50%)", textAlign: "center" }}>
+            <div style={{ width: 40, height: 1, background: "rgba(255,255,255,0.08)", margin: "0 auto 16px" }} />
+            <div style={{ fontSize: 10, letterSpacing: "0.3em", color: "rgba(255,255,255,0.12)", fontFamily: "'Libre Baskerville', serif" }}>FIN</div>
           </div>
         </div>
       </div>
 
-      {/* Active room overlay */}
-      {activeRoom && (
-        <GalleryRoom
-          theme={activeRoom}
-          onClose={() => setActiveRoom(null)}
-        />
-      )}
+      {activeRoom && <GalleryRoom theme={activeRoom} onClose={() => setActiveRoom(null)} />}
     </div>
   );
 }
