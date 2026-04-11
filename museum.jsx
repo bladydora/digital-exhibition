@@ -97,9 +97,14 @@ const THEMES = [
     color: "#C8A8D8",
     desc: "那些让我停住的旋律",
     content: [
-      { type: "song", title: "[ 填入歌名 ]", artist: "艺术家", desc: "这首歌在什么时刻找到了你？" },
-      { type: "song", title: "[ 填入歌名 ]", artist: "艺术家", desc: "它让你想起了什么？" },
-      { type: "song", title: "[ 填入歌名 ]", artist: "艺术家", desc: "某一句歌词，击中了什么。" },
+      { type: "song", title: "Chase The Sun", artist: "Hypersonic Music · Max Cameron", comment: "勇气，力量，和面对未知的希望。献给今天。", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=Kp3gK6iZa0RX" },
+      { type: "song", title: "Love Me Tender", artist: "Elvis Presley", comment: "Love is the beginning of everything beautiful", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=F4jvnaiZaq9z" },
+      { type: "song", title: "怪物宣言", artist: "金玟岐", comment: "L'homme est mortel. 成为你自己吧", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=GxJgGYVZaaNB" },
+      { type: "song", title: "Forever Young", artist: "竹原ピストル", comment: "昂扬恣意，永怀赤子之心", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=EEVoSnkZayLl" },
+      { type: "song", title: "All Things Bright And Beautiful", artist: "The Pancakes", comment: "我们生来清澈，也将纯粹前行", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=pZBM0CVZaqed" },
+      { type: "song", title: "簇拥烈日的花", artist: "迟里乌布 · Morerare", comment: "刻在潜意识里的印记", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=fA8JGUiZadq7" },
+      { type: "song", title: "我爱你不问归期", artist: "白小白", comment: "风走了千万里从不问归期", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=1NsxtGVZacXh" },
+      { type: "song", title: "越过山丘 (Live)", artist: "李雅", comment: "那个在西塘的夏日午后，Fi炸裂。纵身入火海吧，生命就是这样。", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=6LajVkiZamTF" },
     ],
   },
 ];
@@ -221,6 +226,7 @@ function GalleryRoom({ theme, onClose }) {
   const typeIcon = { quote: "「」", memory: "♡", wish: "◈", thought: "∞", shadow: "◌", fragment: "◇", "image-placeholder": "⊡", song: "♪" };
 
   const isDream = theme.id === "dream";
+  const isSound = theme.id === "sound";
 
   return (
     <div style={{
@@ -244,6 +250,78 @@ function GalleryRoom({ theme, onClose }) {
         <button onClick={handleClose} style={{ background: "none", border: "1px solid rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.5)", width: 40, height: 40, borderRadius: "50%", cursor: "pointer", fontSize: 18, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 4 }}>×</button>
       </div>
       <div style={{ margin: "24px 24px 0", height: 1, background: `linear-gradient(90deg, ${theme.color}60, transparent)`, flexShrink: 0 }} />
+      {/* Scattered song layout for 声音 */}
+      {isSound && (
+        <div style={{ padding: "20px 20px 60px", position: "relative" }}>
+          {theme.content.map((item, i) => {
+            const layouts = [
+              { ml: "2%",  rotate: "-1.1deg", align: "left"  },
+              { ml: "35%", rotate: "0.7deg",  align: "left"  },
+              { ml: "5%",  rotate: "1.3deg",  align: "left"  },
+              { ml: "22%", rotate: "-0.5deg", align: "left"  },
+              { ml: "8%",  rotate: "0.9deg",  align: "left"  },
+              { ml: "40%", rotate: "-1.4deg", align: "left"  },
+              { ml: "3%",  rotate: "0.4deg",  align: "left"  },
+              { ml: "28%", rotate: "-0.8deg", align: "left"  },
+            ];
+            const l = layouts[i] || layouts[0];
+            return (
+              <div key={i} style={{
+                marginLeft: l.ml,
+                marginBottom: i === theme.content.length - 1 ? 0 : 44,
+                transform: `rotate(${l.rotate})`,
+                maxWidth: "68%",
+                opacity: visible ? 1 : 0,
+                transition: `opacity 0.6s ease ${0.1 + i * 0.09}s`,
+              }}>
+                {/* Title */}
+                <div style={{
+                  fontSize: 17, fontWeight: 400,
+                  color: "rgba(255,255,255,0.92)",
+                  lineHeight: 1.4, marginBottom: 4,
+                  letterSpacing: "0.01em",
+                }}>
+                  {item.title}
+                </div>
+                {/* Artist */}
+                <div style={{
+                  fontSize: 11, letterSpacing: "0.18em",
+                  color: theme.color, opacity: 0.65,
+                  marginBottom: 8,
+                }}>
+                  {item.artist}
+                </div>
+                {/* Comment */}
+                <div style={{
+                  fontSize: 13, lineHeight: 1.7,
+                  color: "rgba(255,255,255,0.55)",
+                  fontStyle: "italic", marginBottom: 10,
+                }}>
+                  {item.comment}
+                </div>
+                {/* Link */}
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={e => e.stopPropagation()}
+                  style={{
+                    display: "inline-flex", alignItems: "center", gap: 5,
+                    fontSize: 10, letterSpacing: "0.2em",
+                    color: theme.color, opacity: 0.6,
+                    textDecoration: "none",
+                    borderBottom: `1px solid ${theme.color}30`,
+                    paddingBottom: 1,
+                  }}
+                >
+                  ♪ 去听
+                </a>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       {/* Scattered wish layout for 可能性 */}
       {isDream && (
         <div style={{ padding: "20px 20px 60px", position: "relative" }}>
@@ -286,7 +364,7 @@ function GalleryRoom({ theme, onClose }) {
       )}
 
       {/* Standard card layout for all other rooms */}
-      {!isDream && <div style={{ padding: "28px 20px 20px", display: "flex", flexDirection: "column", gap: 16 }}>
+      {!isDream && !isSound && <div style={{ padding: "28px 20px 20px", display: "flex", flexDirection: "column", gap: 16 }}>
         {theme.content.map((item, i) => (
           <div key={i} onClick={() => item.type !== "song" && setActiveIdx(activeIdx === i ? null : i)} style={{
             background: activeIdx === i ? `linear-gradient(135deg, ${theme.color}22, ${theme.color}0a)` : "rgba(255,255,255,0.03)",
