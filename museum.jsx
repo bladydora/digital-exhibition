@@ -128,6 +128,7 @@ const THEMES = [
       { type: "song", title: "簇拥烈日的花", artist: "迟里乌布 · Morerare", comment: "刻在潜意识里的印记", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=fA8JGUiZadq7", cover: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/45/fe/02/45fe0255-705a-ef35-d50f-5f9656402b6c/4894965349535.jpg/300x300bb.jpg" },
       { type: "song", title: "我爱你不问归期", artist: "白小白", comment: "风走了千万里从不问归期", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=1NsxtGVZacXh", cover: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e6/27/32/e6273219-d924-a24d-0768-5735622ef388/3617052360029.jpg/300x300bb.jpg" },
       { type: "song", title: "越过山丘 (Live)", artist: "李雅", comment: "那个在西塘的夏日午后，Fi炸裂。纵身入火海吧，生命就是这样。", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=6LajVkiZamTF", cover: "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/5e/ab/77/5eab77f1-658d-a244-b029-ff3fd1979c70/000kRMad0wRO7V_7rzMKY7pbYzbw9edBxZW4d3.jpg/300x300bb.jpg" },
+      { type: "song", title: "唯一", artist: "告五人", comment: "真的懂唯一。", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=EYimNjLxarRF", cover: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/0c/2a/82/0c2a8255-9a53-e700-dd23-878a1825a6e2/1._1500.jpg/300x300bb.jpg" },
     ],
   },
 ];
@@ -287,6 +288,7 @@ function GalleryRoom({ theme, onClose }) {
               { ml: "40%", rotate: "-1.4deg", align: "left"  },
               { ml: "3%",  rotate: "0.4deg",  align: "left"  },
               { ml: "28%", rotate: "-0.8deg", align: "left"  },
+              { ml: "14%", rotate: "1.0deg",  align: "left"  },
             ];
             const l = layouts[i] || layouts[0];
             return (
