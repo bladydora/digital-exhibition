@@ -545,13 +545,12 @@ function GalleryRoom({ theme, onClose }) {
 }
 
 // ── Birthday Cake ───────────────────────────────────────────────────────────
-function BirthdayCake({ onWishSubmitted }) {
-  const [lit, setLit] = useState(false);
-  const [showMessage, setShowMessage] = useState(false);
-  const [showWish, setShowWish] = useState(false);
-  const [wishText, setWishText] = useState("");
-  const [submitted, setSubmitted] = useState(() => {
-    try { return !!localStorage.getItem("museum-birthday-wish"); } catch { return false; }
+function BirthdayCake({ onCandleLit }) {
+  const [lit, setLit] = useState(() => {
+    try { return !!localStorage.getItem("museum-candle-lit"); } catch { return false; }
+  });
+  const [showMessage, setShowMessage] = useState(() => {
+    try { return !!localStorage.getItem("museum-candle-lit"); } catch { return false; }
   });
   const [flickerOn, setFlickerOn] = useState(true);
 
@@ -566,19 +565,8 @@ function BirthdayCake({ onWishSubmitted }) {
     if (lit) return;
     setLit(true);
     setTimeout(() => setShowMessage(true), 800);
-    setTimeout(() => setShowWish(true), 1600);
-  };
-
-  const submitWish = async () => {
-    if (!wishText.trim()) return;
-    setSubmitted(true);
-    onWishSubmitted();
-    try { localStorage.setItem("museum-birthday-wish", "1"); } catch {}
-    await fetch("/api/wish", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: wishText.trim() }),
-    }).catch(() => {});
+    try { localStorage.setItem("museum-candle-lit", "1"); } catch {}
+    onCandleLit();
   };
 
   const flameColor = flickerOn ? "#FFD700" : "#FFA500";
@@ -663,46 +651,6 @@ function BirthdayCake({ onWishSubmitted }) {
         </div>
       )}
 
-      {/* Wish input */}
-      {showWish && !submitted && (
-        <div style={{ marginTop: 24, animation: "fadeUp 0.8s ease both" }}>
-          <div style={{ fontSize: 10, letterSpacing: "0.25em", color: "rgba(255,215,0,0.4)", marginBottom: 12, fontFamily: "'Libre Baskerville', serif" }}>
-            写下你的祝福
-          </div>
-          <textarea
-            value={wishText}
-            onChange={e => setWishText(e.target.value)}
-            placeholder="送给她的话……"
-            rows={3}
-            style={{
-              width: "100%", background: "rgba(255,215,0,0.04)",
-              border: "1px solid rgba(255,215,0,0.2)", borderRadius: 8,
-              padding: "10px 14px", color: "rgba(255,255,255,0.8)",
-              fontSize: 14, fontFamily: "'Noto Serif SC', serif",
-              outline: "none", resize: "none", lineHeight: 1.7,
-            }}
-          />
-          <button
-            onClick={submitWish}
-            style={{
-              marginTop: 10, width: "100%", background: "none",
-              border: "1px solid rgba(255,215,0,0.35)", color: "rgba(255,215,0,0.8)",
-              padding: "11px 0", borderRadius: 8, fontSize: 11,
-              letterSpacing: "0.25em", cursor: "pointer",
-              fontFamily: "'Libre Baskerville', serif",
-            }}
-          >
-            送出祝福
-          </button>
-        </div>
-      )}
-
-      {/* After submission */}
-      {submitted && showMessage && (
-        <div style={{ marginTop: 20, fontSize: 12, color: "rgba(255,215,0,0.45)", letterSpacing: "0.15em", fontStyle: "italic", animation: "fadeUp 0.8s ease both" }}>
-          祝福已送达 ✦
-        </div>
-      )}
     </div>
   );
 }
@@ -829,7 +777,7 @@ export default function Museum() {
   const [scrollY, setScrollY] = useState(0);
   const [entered, setEntered] = useState(false);
   const [possibilityUnlocked, setPossibilityUnlocked] = useState(() => {
-    try { return !!localStorage.getItem("museum-birthday-wish"); } catch { return false; }
+    try { return !!localStorage.getItem("museum-candle-lit"); } catch { return false; }
   });
   const containerRef = useRef(null);
 
@@ -944,7 +892,7 @@ export default function Museum() {
           {darkDoorPositions.map((baseY, i) => <DarkDoor key={`dark-${i}`} index={i} baseY={baseY} />)}
 
           {/* Birthday cake */}
-          <BirthdayCake onWishSubmitted={() => setPossibilityUnlocked(true)} />
+          <BirthdayCake onCandleLit={() => setPossibilityUnlocked(true)} />
 
           {/* Possibility door — only below cake, only lights after wish */}
           <PossibilityDoor unlocked={possibilityUnlocked} onEnter={t => setActiveRoom(t)} />
