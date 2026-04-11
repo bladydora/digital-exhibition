@@ -151,6 +151,7 @@ const POSSIBILITY_THEME = {
     { type: "wish", text: "在西塘开一个创意主题馆——Magic Cube。有点像梦，但梦也可以有地址。" },
     { type: "wish", text: "吃银丝粉。" },
     { type: "wish", text: "……未完待续" },
+    { type: "glow", text: "人生是一种波粒二象性函数的集合，过去的每一刻已被观察而坍塌，未来的每一刻，保持在可能性的叠加态中" },
   ],
 };
 
@@ -607,6 +608,30 @@ function GalleryRoom({ theme, onClose }) {
               { ml: "8%",  rotate: "0deg",    size: 12, op: 0.40 },
             ];
             const l = layouts[i] || layouts[0];
+
+            if (item.type === "glow") {
+              return (
+                <div key={i} style={{
+                  marginLeft: "5%",
+                  marginTop: 28,
+                  marginBottom: 0,
+                  maxWidth: "85%",
+                  opacity: visible ? 1 : 0,
+                  transition: `opacity 1s ease ${0.1 + i * 0.1}s`,
+                }}>
+                  <p style={{
+                    margin: 0,
+                    fontSize: 14, lineHeight: 2.0,
+                    fontWeight: 300,
+                    fontStyle: "italic",
+                    letterSpacing: "0.04em",
+                    color: theme.color,
+                    textShadow: `0 0 10px ${theme.color}cc, 0 0 24px ${theme.color}88, 0 0 48px ${theme.color}44`,
+                  }}>{item.text}</p>
+                </div>
+              );
+            }
+
             return (
               <div key={i} style={{
                 marginLeft: l.ml,
