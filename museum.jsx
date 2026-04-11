@@ -144,7 +144,7 @@ const POSSIBILITY_THEME = {
     { type: "wish", text: "完成独立心理游戏 Mirror，发布。", featured: true },
     { type: "wish", text: "坦桑尼亚。大迁徙的尘土、猴面包树的剪影，站在那里什么都不用说。" },
     { type: "wish", text: "南美——马丘比丘、热带雨林、复活节岛。三个地方，一次或者分三次。" },
-    { type: "wish", text: "北欧的极光。最好是零下很多度的那种晚上，一个人或者两个人。" },
+    { type: "wish", text: "北欧的极光。冰天雪地的夜晚" },
     { type: "wish", text: "亲手做一只风筝，带去潍坊参加风筝节，让它飞起来。" },
     { type: "wish", text: "创业。不一定要很大，但要掌握自己生活的节奏。" },
     { type: "wish", text: "在西塘开一个创意主题馆——Magic Cube。有点像梦，但梦也可以有地址。" },
