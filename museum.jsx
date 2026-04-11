@@ -10,11 +10,34 @@ const THEMES = [
     color: "#C8A2FF",
     desc: "那些让我停住脚步的画面",
     content: [
-      { type: "quote", text: "想象力是唯一不需要护照的旅行。" },
-      { type: "image-placeholder", label: "收藏图 #1", hint: "一张让你停下来三秒的图" },
-      { type: "image-placeholder", label: "收藏图 #2", hint: "某种颜色让你感到自由" },
-      { type: "quote", text: "最好的创意不是被想出来的，是被发现的。" },
-      { type: "image-placeholder", label: "收藏图 #3", hint: "形状比内容更先打动你" },
+      { type: "image", id: "img-01", src: "/images/img-01.jpg" },
+      { type: "image", id: "img-02", src: "/images/img-02.png" },
+      { type: "image", id: "img-03", src: "/images/img-03.jpg" },
+      { type: "image", id: "img-04", src: "/images/img-04.jpg" },
+      { type: "image", id: "img-14", src: "/images/img-14.jpg" },
+      { type: "image", id: "img-09", src: "/images/img-09.jpg" },
+      { type: "image", id: "img-22", src: "/images/img-22.jpg" },
+      { type: "image", id: "img-17", src: "/images/img-17.jpg" },
+      { type: "image", id: "img-06", src: "/images/img-06.jpg" },
+      { type: "image", id: "img-25", src: "/images/img-25.jpg" },
+      { type: "image", id: "img-11", src: "/images/img-11.jpg" },
+      { type: "image", id: "img-19", src: "/images/img-19.jpg" },
+      { type: "image", id: "img-07", src: "/images/img-07.jpg" },
+      { type: "image", id: "img-23", src: "/images/img-23.jpg" },
+      { type: "image", id: "img-15", src: "/images/img-15.jpg" },
+      { type: "image", id: "img-10", src: "/images/img-10.jpg" },
+      { type: "image", id: "img-27", src: "/images/img-27.jpg" },
+      { type: "image", id: "img-13", src: "/images/img-13.jpg" },
+      { type: "image", id: "img-20", src: "/images/img-20.jpg" },
+      { type: "image", id: "img-08", src: "/images/img-08.jpg" },
+      { type: "image", id: "img-16", src: "/images/img-16.jpg" },
+      { type: "image", id: "img-24", src: "/images/img-24.jpg" },
+      { type: "image", id: "img-12", src: "/images/img-12.jpg" },
+      { type: "image", id: "img-26", src: "/images/img-26.jpg" },
+      { type: "image", id: "img-21", src: "/images/img-21.jpg" },
+      { type: "image", id: "img-18", src: "/images/img-18.jpg" },
+      { type: "image", id: "img-05", src: "/images/img-05.jpg" },
+      { type: "image", id: "img-28", src: "/images/img-28.jpg" },
     ],
   },
   {
@@ -227,6 +250,7 @@ function GalleryRoom({ theme, onClose }) {
 
   const isDream = theme.id === "dream";
   const isSound = theme.id === "sound";
+  const isImagination = theme.id === "imagination";
 
   return (
     <div style={{
@@ -344,6 +368,87 @@ function GalleryRoom({ theme, onClose }) {
         </div>
       )}
 
+      {/* Scattered image layout for 想象力 */}
+      {isImagination && (
+        <div style={{ padding: "20px 16px 60px", position: "relative" }}>
+          {theme.content.map((item, i) => {
+            const layouts = [
+              { ml: "2%",  rotate: "-1.2deg", w: "72%" },
+              { ml: "18%", rotate: "0.8deg",  w: "68%" },
+              { ml: "4%",  rotate: "1.5deg",  w: "75%" },
+              { ml: "24%", rotate: "-0.6deg", w: "65%" },
+              { ml: "3%",  rotate: "0.4deg",  w: "70%" },
+              { ml: "30%", rotate: "-1.8deg", w: "60%" },
+              { ml: "7%",  rotate: "1.1deg",  w: "73%" },
+              { ml: "20%", rotate: "-0.3deg", w: "67%" },
+              { ml: "1%",  rotate: "0.9deg",  w: "76%" },
+              { ml: "34%", rotate: "-1.0deg", w: "58%" },
+              { ml: "5%",  rotate: "1.4deg",  w: "71%" },
+              { ml: "22%", rotate: "0.5deg",  w: "66%" },
+              { ml: "0%",  rotate: "-0.7deg", w: "74%" },
+              { ml: "28%", rotate: "1.2deg",  w: "64%" },
+              { ml: "9%",  rotate: "-1.5deg", w: "70%" },
+              { ml: "15%", rotate: "0.6deg",  w: "69%" },
+              { ml: "3%",  rotate: "-0.4deg", w: "75%" },
+              { ml: "32%", rotate: "1.0deg",  w: "59%" },
+              { ml: "6%",  rotate: "-1.3deg", w: "72%" },
+              { ml: "23%", rotate: "0.3deg",  w: "65%" },
+              { ml: "1%",  rotate: "1.6deg",  w: "73%" },
+              { ml: "37%", rotate: "-0.5deg", w: "56%" },
+              { ml: "10%", rotate: "0.7deg",  w: "70%" },
+              { ml: "19%", rotate: "-1.1deg", w: "67%" },
+              { ml: "4%",  rotate: "-0.8deg", w: "74%" },
+              { ml: "26%", rotate: "1.3deg",  w: "63%" },
+              { ml: "2%",  rotate: "0.2deg",  w: "76%" },
+              { ml: "12%", rotate: "-0.9deg", w: "71%" },
+            ];
+            const l = layouts[i] || layouts[i % layouts.length];
+            return (
+              <div key={item.id} style={{
+                marginLeft: l.ml,
+                marginBottom: i === theme.content.length - 1 ? 0 : 36,
+                transform: `rotate(${l.rotate})`,
+                width: l.w,
+                opacity: visible ? 1 : 0,
+                transition: `opacity 0.5s ease ${0.06 + i * 0.055}s`,
+              }}>
+                <img
+                  src={item.src}
+                  alt=""
+                  style={{
+                    width: "100%",
+                    display: "block",
+                    borderRadius: 4,
+                    objectFit: "cover",
+                    boxShadow: `0 4px 24px rgba(0,0,0,0.55), 0 1px 4px ${theme.color}18`,
+                  }}
+                />
+                <div style={{ marginTop: 8, display: "flex", justifyContent: "flex-end" }}>
+                  <button
+                    onClick={e => { e.stopPropagation(); handleLike(item.id, item.id); }}
+                    style={{
+                      background: "none",
+                      border: `1px solid ${theme.color}30`,
+                      color: theme.color,
+                      borderRadius: 20,
+                      padding: "4px 12px",
+                      fontSize: 11,
+                      cursor: "pointer",
+                      display: "flex", alignItems: "center", gap: 5,
+                      opacity: 0.7,
+                      letterSpacing: "0.05em",
+                    }}
+                  >
+                    <span>♡</span>
+                    <span>{likes[item.id] || 0}</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       {/* Scattered wish layout for 可能性 */}
       {isDream && (
         <div style={{ padding: "20px 20px 60px", position: "relative" }}>
@@ -386,7 +491,7 @@ function GalleryRoom({ theme, onClose }) {
       )}
 
       {/* Standard card layout for all other rooms */}
-      {!isDream && !isSound && <div style={{ padding: "28px 20px 20px", display: "flex", flexDirection: "column", gap: 16 }}>
+      {!isDream && !isSound && !isImagination && <div style={{ padding: "28px 20px 20px", display: "flex", flexDirection: "column", gap: 16 }}>
         {theme.content.map((item, i) => (
           <div key={i} onClick={() => item.type !== "song" && setActiveIdx(activeIdx === i ? null : i)} style={{
             background: activeIdx === i ? `linear-gradient(135deg, ${theme.color}22, ${theme.color}0a)` : "rgba(255,255,255,0.03)",
