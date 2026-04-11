@@ -47,13 +47,7 @@ const THEMES = [
     glyph: "♡",
     color: "#FFB3C1",
     desc: "那些让我确信被爱着的瞬间",
-    content: [
-      { type: "memory", text: "有人在你没开口之前就替你关掉了风扇。" },
-      { type: "memory", text: "孩子把手放进你掌心，重量刚好。" },
-      { type: "memory", text: "消息发出去很久，对方说「我在想这个问题」。" },
-      { type: "quote", text: "被看见，是最轻的被爱方式。" },
-      { type: "memory", text: "[ 这里留给你自己填入那个瞬间 ]" },
-    ],
+    content: [],
   },
   {
     id: "time",
@@ -488,6 +482,78 @@ function FearCloud({ theme, visible }) {
   );
 }
 
+// ── Love Typewriter ──────────────────────────────────────────────────────────
+const LOVE_LINES = ["爱就是", "进入这扇门时", "你心中浮现的名字"];
+
+function LoveTypewriter({ color }) {
+  const [lineIdx, setLineIdx] = useState(0);   // which line we're typing
+  const [charIdx, setCharIdx] = useState(0);   // how many chars typed on current line
+  const [done, setDone] = useState(false);      // all lines finished
+
+  useEffect(() => {
+    if (done) return;
+    const line = LOVE_LINES[lineIdx];
+    if (charIdx < line.length) {
+      const t = setTimeout(() => setCharIdx(c => c + 1), 110);
+      return () => clearTimeout(t);
+    }
+    // finished current line
+    if (lineIdx < LOVE_LINES.length - 1) {
+      const t = setTimeout(() => { setLineIdx(l => l + 1); setCharIdx(0); }, 420);
+      return () => clearTimeout(t);
+    }
+    // all lines done
+    const t = setTimeout(() => setDone(true), 300);
+    return () => clearTimeout(t);
+  }, [lineIdx, charIdx, done]);
+
+  const glowStyle = {
+    color,
+    textShadow: `0 0 12px ${color}ee, 0 0 28px ${color}aa, 0 0 55px ${color}55`,
+    fontFamily: "'Cormorant Garamond', 'Noto Serif SC', serif",
+    fontStyle: "italic",
+    fontWeight: 300,
+    letterSpacing: "0.06em",
+    lineHeight: 2.0,
+  };
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "60px 24px 40px", minHeight: 320 }}>
+      <div style={{ textAlign: "center" }}>
+        {LOVE_LINES.map((line, i) => {
+          let displayed = "";
+          if (i < lineIdx) displayed = line;
+          else if (i === lineIdx) displayed = line.slice(0, charIdx);
+          else displayed = "";
+          return (
+            <div key={i} style={{ ...glowStyle, fontSize: i === 0 ? 26 : i === 1 ? 20 : 28, minHeight: "2em" }}>
+              {displayed}
+              {/* blinking cursor on current line */}
+              {i === lineIdx && !done && (
+                <span style={{ opacity: 1, animation: "lvCursor 0.8s step-end infinite", borderRight: `2px solid ${color}`, marginLeft: 2 }} />
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {/* Heart icon — appears after all text done */}
+      {done && (
+        <div style={{ marginTop: 36, animation: "lvHeart 1s ease both" }}>
+          <svg width="44" height="40" viewBox="0 0 44 40" fill="none" xmlns="http://www.w3.org/2000/svg"
+            style={{ filter: `drop-shadow(0 0 8px ${color}cc) drop-shadow(0 0 20px ${color}77)` }}>
+            <path d="M22 36 C22 36 3 24 3 12 C3 6.5 7.5 2 13 2 C16.5 2 19.5 3.8 22 6.5 C24.5 3.8 27.5 2 31 2 C36.5 2 41 6.5 41 12 C41 24 22 36 22 36Z"
+              fill={`${color}33`} stroke={color} strokeWidth="1.2" />
+          </svg>
+        </div>
+      )}
+      <style>{`
+        @keyframes lvCursor { 0%,100%{opacity:1} 50%{opacity:0} }
+        @keyframes lvHeart { from{opacity:0;transform:scale(0.6)} 70%{transform:scale(1.12)} to{opacity:1;transform:scale(1)} }
+      `}</style>
+    </div>
+  );
+}
+
 // ── Gallery Room ────────────────────────────────────────────────────────────
 function GalleryRoom({ theme, onClose }) {
   const [visible, setVisible] = useState(false);
@@ -518,6 +584,7 @@ function GalleryRoom({ theme, onClose }) {
   const isImagination = theme.id === "imagination";
   const isTime = theme.id === "time";
   const isFear = theme.id === "fear";
+  const isLove = theme.id === "love";
 
   return (
     <div style={{
@@ -663,6 +730,9 @@ function GalleryRoom({ theme, onClose }) {
           })}
         </div>
       )}
+
+      {/* Love gallery — typewriter poem */}
+      {isLove && visible && <LoveTypewriter color={theme.color} />}
 
       {/* Fear gallery — interactive bubble cloud */}
       {isFear && <FearCloud theme={theme} visible={visible} />}
@@ -968,7 +1038,7 @@ function GalleryRoom({ theme, onClose }) {
       )}
 
       {/* Standard card layout for all other rooms */}
-      {!isDream && !isSound && !isImagination && !isTime && !isFear && <div style={{ padding: "28px 20px 20px", display: "flex", flexDirection: "column", gap: 16 }}>
+      {!isDream && !isSound && !isImagination && !isTime && !isFear && !isLove && <div style={{ padding: "28px 20px 20px", display: "flex", flexDirection: "column", gap: 16 }}>
         {theme.content.map((item, i) => (
           <div key={i} onClick={() => item.type !== "song" && setActiveIdx(activeIdx === i ? null : i)} style={{
             background: activeIdx === i ? `linear-gradient(135deg, ${theme.color}22, ${theme.color}0a)` : "rgba(255,255,255,0.03)",
