@@ -1258,6 +1258,15 @@ export default function Museum() {
   });
   const containerRef = useRef(null);
 
+  // ── Visit tracking (fire once on mount) ───────────────────────────────────
+  useEffect(() => {
+    fetch("/api/visit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ page: "/" }),
+    }).catch(() => {});
+  }, []);
+
   const TOTAL_HEIGHT = 7400;
   const doorPositions = THEMES.map((_, i) => 280 + i * 680 + (i % 2) * 100);
   const darkDoorPositions = [580, 2080, 4600];
