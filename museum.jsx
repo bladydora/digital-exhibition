@@ -330,37 +330,52 @@ function MirrorCommentSection({ theme }) {
 
 // ── Fear Cloud ───────────────────────────────────────────────────────────────
 const FEAR_BUBBLES = [
-  { id: 0, word: "无价值感",    size: 22, bold: true,  maxHp: 3, vertical: false },
-  { id: 1, word: "不自由",      size: 25, bold: false, maxHp: 3, vertical: true  },
-  { id: 2, word: "循规蹈矩",    size: 17, bold: false, maxHp: 2, vertical: false },
-  { id: 3, word: "不被看见",    size: 20, bold: false, maxHp: 2, vertical: true  },
-  { id: 4, word: "麻木",        size: 16, bold: false, maxHp: 1, vertical: true  },
-  { id: 5, word: "失格",        size: 23, bold: false, maxHp: 2, vertical: true  },
-  { id: 6, word: "妥协",        size: 20, bold: false, maxHp: 2, vertical: false },
-  { id: 7, word: "停滞",        size: 15, bold: false, maxHp: 1, vertical: true  },
-  { id: 8, word: "被胁迫",      size: 18, bold: false, maxHp: 2, vertical: false },
-  { id: 9, word: "失去重要链接", size: 14, bold: false, maxHp: 3, vertical: true  },
-  { id:10, word: "困限于庸常",   size: 17, bold: false, maxHp: 2, vertical: false },
+  { id: 0,  word: "无价值感",    size: 20, bold: true,  maxHp: 3, vertical: false, bw: 86,  bh: 86  },
+  { id: 1,  word: "不自由",      size: 21, bold: false, maxHp: 3, vertical: true,  bw: 50,  bh: 86  },
+  { id: 2,  word: "循规蹈矩",    size: 14, bold: false, maxHp: 2, vertical: false, bw: 80,  bh: 48  },
+  { id: 3,  word: "不被看见",    size: 17, bold: false, maxHp: 2, vertical: true,  bw: 50,  bh: 90  },
+  { id: 4,  word: "麻木",        size: 14, bold: false, maxHp: 1, vertical: true,  bw: 44,  bh: 68  },
+  { id: 5,  word: "失格",        size: 20, bold: false, maxHp: 2, vertical: true,  bw: 50,  bh: 80  },
+  { id: 6,  word: "妥协",        size: 17, bold: false, maxHp: 2, vertical: false, bw: 72,  bh: 46  },
+  { id: 7,  word: "停滞",        size: 13, bold: false, maxHp: 1, vertical: true,  bw: 42,  bh: 66  },
+  { id: 8,  word: "被胁迫",      size: 15, bold: false, maxHp: 2, vertical: false, bw: 76,  bh: 46  },
+  { id: 9,  word: "失去重要链接", size: 16, bold: true,  maxHp: 3, vertical: true,  bw: 56,  bh: 116 },
+  { id: 10, word: "困限于庸常",   size: 14, bold: false, maxHp: 2, vertical: false, bw: 92,  bh: 48  },
+  { id: 11, word: "穷困",        size: 16, bold: false, maxHp: 1, vertical: false, bw: 66,  bh: 44  },
+  { id: 12, word: "被拒绝",      size: 15, bold: false, maxHp: 2, vertical: false, bw: 76,  bh: 46  },
+  { id: 13, word: "被否定",      size: 15, bold: false, maxHp: 2, vertical: false, bw: 76,  bh: 46  },
+  { id: 14, word: "失去尊严",    size: 15, bold: false, maxHp: 2, vertical: false, bw: 82,  bh: 48  },
+  { id: 15, word: "犯错",        size: 16, bold: false, maxHp: 1, vertical: false, bw: 66,  bh: 44  },
 ];
 
-const FEAR_POS = {
-  11:[{x:32,y:26},{x:4,y:7},{x:60,y:5},{x:68,y:28},{x:10,y:48},{x:54,y:46},{x:2,y:66},{x:73,y:58},{x:27,y:63},{x:61,y:68},{x:37,y:74}],
-  10:[{x:30,y:24},{x:5,y:6},{x:58,y:5},{x:66,y:26},{x:8,y:46},{x:52,y:44},{x:3,y:64},{x:70,y:56},{x:26,y:61},{x:60,y:67}],
-   9:[{x:28,y:22},{x:6,y:5},{x:56,y:5},{x:64,y:26},{x:7,y:46},{x:50,y:44},{x:3,y:64},{x:68,y:56},{x:28,y:62}],
-   8:[{x:28,y:20},{x:60,y:8},{x:5,y:10},{x:67,y:32},{x:10,y:50},{x:53,y:50},{x:27,y:62},{x:68,y:63}],
-   7:[{x:30,y:18},{x:58,y:8},{x:6,y:18},{x:64,y:38},{x:10,y:52},{x:48,y:56},{x:28,y:65}],
-   6:[{x:28,y:18},{x:56,y:10},{x:7,y:28},{x:60,y:42},{x:10,y:55},{x:38,y:62}],
-   5:[{x:26,y:20},{x:54,y:14},{x:8,y:38},{x:58,y:48},{x:28,y:60}],
-   4:[{x:24,y:24},{x:52,y:18},{x:12,y:52},{x:52,y:57}],
-   3:[{x:24,y:28},{x:48,y:20},{x:33,y:58}],
-   2:[{x:22,y:34},{x:48,y:32}],
-   1:[{x:33,y:38}],
+// Dynamically compute a staggered grid layout for n bubbles
+const getFearPos = (n) => {
+  const cols = n <= 1 ? 1 : n <= 3 ? n : n <= 8 ? 3 : n <= 12 ? 4 : 4;
+  const rows = Math.ceil(n / cols);
+  const xSpan = 72, ySpan = 80;
+  const xStep = xSpan / cols, yStep = ySpan / rows;
+  const jx = [0,2,-3,1,-2,3,0,-1,2,-3,1,3,-2,0,-1,2];
+  const jy = [1,-2,3,0,-1,2,-3,1,0,-2,3,-1,2,0,-3,1];
+  const pos = [];
+  let i = 0;
+  for (let r = 0; r < rows && i < n; r++) {
+    const rowCount = Math.min(cols, n - r * cols);
+    const startX = (cols - rowCount) * xStep / 2 + 8;
+    const stagger = r % 2 === 1 ? xStep * 0.35 : 0;
+    for (let c = 0; c < rowCount; c++, i++) {
+      pos.push({
+        x: startX + c * xStep + stagger + jx[i % 16],
+        y: 4 + r * yStep + jy[i % 16],
+      });
+    }
+  }
+  return pos;
 };
 
 function FearCloud({ theme, visible }) {
   const init = () => {
-    const pos = FEAR_POS[FEAR_BUBBLES.length] || [];
-    return FEAR_BUBBLES.map((b, i) => ({ ...b, hp: b.maxHp, popping: false, x: pos[i]?.x ?? 20 + i * 6, y: pos[i]?.y ?? 10 + i * 8 }));
+    const pos = getFearPos(FEAR_BUBBLES.length);
+    return FEAR_BUBBLES.map((b, i) => ({ ...b, hp: b.maxHp, popping: false, x: pos[i].x, y: pos[i].y }));
   };
   const [bubbles, setBubbles] = useState(init);
   const [allPopped, setAllPopped] = useState(false);
@@ -375,8 +390,8 @@ function FearCloud({ theme, visible }) {
           setBubbles(pp => {
             const rem = pp.filter(x => x.id !== id);
             if (rem.length === 0) { setAllPopped(true); return []; }
-            const pos = FEAR_POS[rem.length] || rem.map((_, i) => ({ x: 10 + i * 8, y: 35 }));
-            return rem.map((rb, i) => ({ ...rb, x: pos[i]?.x ?? rb.x, y: pos[i]?.y ?? rb.y }));
+            const pos = getFearPos(rem.length);
+            return rem.map((rb, i) => ({ ...rb, x: pos[i].x, y: pos[i].y }));
           });
         }, 480);
         return withPop;
@@ -385,59 +400,71 @@ function FearCloud({ theme, visible }) {
     });
   };
 
-  const floatKf = Array.from({ length: 11 }, (_, i) => {
-    const dxA = [-4, 3, -2, 5, -3, 4, -5, 2, -3, 4, -2][i];
-    const dyA = [-5, 4, -3, -5, 4, -4, 3, -4, 5, -3, 5][i];
-    const dxB = [3, -4, 4, -2, 3, -3, 2, -3, 3, -4, 3][i];
-    const dyB = [4, -3, 4, 3, -3, 4, -3, 3, -4, 4, -3][i];
-    const r = ((i % 3) - 1) * 0.5;
-    return `@keyframes fc${i}{0%,100%{transform:translate(0,0) rotate(${r}deg);}38%{transform:translate(${dxA}px,${dyA}px) rotate(${r * 0.6}deg);}72%{transform:translate(${dxB}px,${dyB}px) rotate(${-r * 0.4}deg);}}`;
+  const floatKf = Array.from({ length: 16 }, (_, i) => {
+    const dxA = [-4,3,-2,5,-3,4,-5,2,-3,4,-2,3,-4,2,-3,4][i];
+    const dyA = [-5,4,-3,-5,4,-4,3,-4,5,-3,5,-4,3,-5,4,-3][i];
+    const dxB = [3,-4,4,-2,3,-3,2,-3,3,-4,3,-2,4,-3,2,-4][i];
+    const dyB = [4,-3,4,3,-3,4,-3,3,-4,4,-3,4,-3,4,-3,4][i];
+    const r = ((i % 3) - 1) * 0.4;
+    return `@keyframes fc${i}{0%,100%{transform:translate(0,0) rotate(${r}deg);}38%{transform:translate(${dxA}px,${dyA}px) rotate(${r*0.5}deg);}72%{transform:translate(${dxB}px,${dyB}px) rotate(${-r*0.4}deg);}}`;
   }).join('');
 
   return (
     <div style={{ padding: "20px 16px 70px" }}>
       <style>{`
         ${floatKf}
-        @keyframes fcPop{0%{transform:scale(1);opacity:1;}55%{transform:scale(1.6);opacity:0.2;}100%{transform:scale(0);opacity:0;}}
-        @keyframes fcReveal{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+        @keyframes fcPop{0%{transform:scale(1);opacity:1;}40%{transform:scale(1.7);opacity:0.15;}100%{transform:scale(0.1);opacity:0;}}
+        @keyframes fcReveal{0%{opacity:0;transform:translateY(14px);}100%{opacity:1;transform:translateY(0);}}
       `}</style>
-      <div style={{ position: "relative", height: 440 }}>
-        {bubbles.map((b, i) => (
-          <div
-            key={b.id}
-            onClick={() => handleClick(b.id)}
-            style={{
-              position: "absolute",
-              left: `${b.x}%`, top: `${b.y}%`,
-              transition: b.popping ? "none" : "left 0.9s cubic-bezier(0.4,0,0.2,1), top 0.9s cubic-bezier(0.4,0,0.2,1), opacity 0.5s ease",
-              animation: b.popping ? "fcPop 0.48s ease forwards" : `fc${i % 11} ${4.4 + i * 0.55}s ease-in-out infinite`,
-              cursor: "pointer", userSelect: "none",
-              opacity: visible ? 1 : 0,
-            }}
-          >
-            <span style={{
-              writingMode: b.vertical ? "vertical-rl" : "horizontal-tb",
-              display: "block",
-              fontSize: b.size,
-              fontWeight: b.bold ? 700 : 300,
-              color: theme.color,
-              opacity: 0.32 + (b.hp / b.maxHp) * 0.63,
-              letterSpacing: b.vertical ? "0.1em" : "0.06em",
-              textShadow: b.hp === b.maxHp ? `0 0 14px ${theme.color}55` : "none",
-              transition: "opacity 0.35s ease",
-            }}>{b.word}</span>
-            {b.maxHp > 1 && (
-              <div style={{ display: "flex", gap: 3, justifyContent: "center", marginTop: b.vertical ? 0 : 4, marginLeft: b.vertical ? 4 : 0, flexDirection: b.vertical ? "column" : "row" }}>
-                {Array.from({ length: b.maxHp }).map((_, j) => (
-                  <div key={j} style={{ width: 3, height: 3, borderRadius: "50%", background: j < b.hp ? theme.color : "transparent", border: `1px solid ${theme.color}50`, opacity: 0.55 }} />
-                ))}
+      <div style={{ position: "relative", height: 530 }}>
+        {bubbles.map((b, i) => {
+          const ratio = b.hp / b.maxHp;
+          return (
+            <div
+              key={b.id}
+              onClick={() => handleClick(b.id)}
+              style={{
+                position: "absolute",
+                left: `${b.x}%`, top: `${b.y}%`,
+                transition: b.popping ? "none" : "left 0.85s cubic-bezier(0.4,0,0.2,1), top 0.85s cubic-bezier(0.4,0,0.2,1), opacity 0.5s ease",
+                animation: b.popping ? "fcPop 0.48s ease forwards" : `fc${i % 16} ${4.2 + i * 0.45}s ease-in-out infinite`,
+                cursor: "pointer", userSelect: "none",
+                opacity: visible ? 1 : 0,
+              }}
+            >
+              <div style={{
+                width: b.bw, height: b.bh,
+                borderRadius: "50%",
+                border: `1.5px solid ${theme.color}${Math.round((0.22 + ratio * 0.52) * 255).toString(16).padStart(2,'0')}`,
+                background: `${theme.color}${Math.round(ratio * 0.09 * 255).toString(16).padStart(2,'0')}`,
+                boxShadow: `0 0 ${6 + ratio * 14}px ${theme.color}${ratio > 0.9 ? '40' : '22'}, inset 0 0 ${ratio * 8}px ${theme.color}14`,
+                display: "flex", alignItems: "center", justifyContent: "center",
+                transition: "border-color 0.3s, background 0.3s, box-shadow 0.3s",
+              }}>
+                <span style={{
+                  writingMode: b.vertical ? "vertical-rl" : "horizontal-tb",
+                  display: "block",
+                  fontSize: b.size,
+                  fontWeight: b.bold ? 700 : 300,
+                  color: theme.color,
+                  opacity: 0.38 + ratio * 0.58,
+                  letterSpacing: b.vertical ? "0.1em" : "0.05em",
+                  textAlign: "center",
+                  lineHeight: 1.2,
+                  transition: "opacity 0.3s ease",
+                }}>{b.word}</span>
               </div>
-            )}
-          </div>
-        ))}
+            </div>
+          );
+        })}
         {allPopped && (
           <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", animation: "fcReveal 1.4s ease both" }}>
-            <p style={{ textAlign: "center", fontSize: 15, lineHeight: 2.2, color: theme.color, fontStyle: "italic", letterSpacing: "0.04em", textShadow: `0 0 18px ${theme.color}aa, 0 0 40px ${theme.color}55`, fontWeight: 300, margin: 0 }}>
+            <p style={{
+              textAlign: "center", fontSize: 15, lineHeight: 2.3,
+              color: theme.color, fontStyle: "italic", letterSpacing: "0.05em",
+              textShadow: `0 0 10px ${theme.color}ff, 0 0 22px ${theme.color}cc, 0 0 45px ${theme.color}88, 0 0 80px ${theme.color}44`,
+              fontWeight: 300, margin: 0,
+            }}>
               恐惧是我们心中的阴影，<br />而勇气可以照亮它们
             </p>
           </div>
