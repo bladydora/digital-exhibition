@@ -81,11 +81,11 @@ const THEMES = [
     color: "#E8C4A0",
     desc: "无法归类，但无法丢弃",
     content: [
-      { type: "fragment", text: "某首歌第三十七秒开始的那段。" },
-      { type: "fragment", text: "一个陌生人在电梯里看你的眼神——是认出了什么。" },
-      { type: "fragment", text: "梦里一直存在但醒来就消失的那栋房子。" },
-      { type: "fragment", text: "有些对话结束时，你知道什么东西改变了。" },
-      { type: "fragment", text: "[ 最近让你说不清楚的那件事 ]" },
+      { type: "book", src: "/images/frag-book1.jpg", title: "《九型人格》", author: "唐·理查德·里索，拉斯·赫德森", review: "读懂自己恐惧的那一刻，是心灵震颤的" },
+      { type: "passage", en: "There are no decisions; there is only interaction with what is in front of you. The decision is the result of the interaction, not something that precedes it.", zh: "没有要做的决定，有的是你和你面前的事的交互。决定是交互的结果，而不是先于它的东西。", author_en: "Michael Singer", author_zh: "迈克·辛格" },
+      { type: "book", src: "/images/frag-book2.jpg", title: "《原则》", author: "瑞·达利欧", review: "不因为功利，而是看到自己如此多年都未领悟的道理，被这么简洁地呈现出来的触动" },
+      { type: "book", src: "/images/frag-book3.jpg", title: "《被讨厌的勇气》", author: "岸见一郎 古贺史健", review: "问题不在于世界是什么样子，在于你是什么样子" },
+      { type: "passage", en: "Until you make the unconscious conscious, it will direct your life and you will call it fate.", zh: "如果你不把无意识的东西带到意识中来，那它就会主导你的人生，而你却称其为命运。", author_en: "Carl Gustav Jung", author_zh: "卡尔·荣格" },
     ],
   },
   {
@@ -585,6 +585,7 @@ function GalleryRoom({ theme, onClose }) {
   const isTime = theme.id === "time";
   const isFear = theme.id === "fear";
   const isLove = theme.id === "love";
+  const isFragments = theme.id === "fragments";
 
   return (
     <div style={{
@@ -1037,8 +1038,101 @@ function GalleryRoom({ theme, onClose }) {
         </div>
       )}
 
+      {/* Fragments gallery — books + passages */}
+      {isFragments && (
+        <div style={{ padding: "28px 20px 80px" }}>
+          <style>{`
+            @keyframes fragFadeUp {
+              from { opacity: 0; transform: translateY(18px); }
+              to { opacity: 1; transform: translateY(0); }
+            }
+          `}</style>
+          {theme.content.map((item, i) => (
+            <div
+              key={i}
+              style={{
+                marginBottom: i < theme.content.length - 1 ? 44 : 0,
+                opacity: visible ? 1 : 0,
+                animation: visible ? `fragFadeUp 0.65s ease both` : "none",
+                animationDelay: `${0.12 + i * 0.14}s`,
+              }}
+            >
+              {item.type === "book" ? (
+                /* Book card */
+                <div style={{
+                  display: "flex", gap: 18, alignItems: "flex-start",
+                  background: "rgba(255,255,255,0.03)",
+                  border: `1px solid ${theme.color}22`,
+                  borderRadius: 14, padding: "18px 16px",
+                }}>
+                  {/* Cover */}
+                  <div style={{ flexShrink: 0 }}>
+                    <img
+                      src={item.src}
+                      alt={item.title}
+                      style={{
+                        width: 72, height: 100, objectFit: "cover",
+                        borderRadius: 6,
+                        boxShadow: `0 4px 16px rgba(0,0,0,0.45), 2px 0 6px ${theme.color}18`,
+                        display: "block",
+                      }}
+                    />
+                  </div>
+                  {/* Info */}
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 16, fontWeight: 500, color: "rgba(255,255,255,0.90)", marginBottom: 5, letterSpacing: "0.02em", fontFamily: "'Noto Serif SC', serif" }}>
+                      {item.title}
+                    </div>
+                    <div style={{ fontSize: 10, letterSpacing: "0.18em", color: theme.color, opacity: 0.55, marginBottom: 12, fontFamily: "'Libre Baskerville', serif" }}>
+                      {item.author}
+                    </div>
+                    <p style={{
+                      margin: 0, fontSize: 13, lineHeight: 1.85,
+                      color: "rgba(255,255,255,0.58)", fontStyle: "italic",
+                      borderLeft: `2px solid ${theme.color}30`, paddingLeft: 10,
+                    }}>
+                      {item.review}
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                /* Passage block */
+                <div style={{
+                  padding: "22px 18px",
+                  borderTop: `1px solid ${theme.color}20`,
+                  borderBottom: `1px solid ${theme.color}20`,
+                }}>
+                  {/* English */}
+                  <p style={{
+                    margin: "0 0 14px",
+                    fontSize: 12, lineHeight: 1.9, letterSpacing: "0.04em",
+                    color: "rgba(255,255,255,0.32)", fontStyle: "italic",
+                    fontFamily: "'Cormorant Garamond', 'Libre Baskerville', serif",
+                  }}>
+                    {item.en}
+                  </p>
+                  {/* Chinese */}
+                  <p style={{
+                    margin: "0 0 16px",
+                    fontSize: 14, lineHeight: 1.95, letterSpacing: "0.03em",
+                    color: "rgba(255,255,255,0.75)",
+                    fontFamily: "'Noto Serif SC', serif",
+                  }}>
+                    {item.zh}
+                  </p>
+                  {/* Attribution */}
+                  <div style={{ fontSize: 10, letterSpacing: "0.22em", color: theme.color, opacity: 0.45, fontFamily: "'Libre Baskerville', serif" }}>
+                    —— {item.author_zh} · {item.author_en}
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Standard card layout for all other rooms */}
-      {!isDream && !isSound && !isImagination && !isTime && !isFear && !isLove && <div style={{ padding: "28px 20px 20px", display: "flex", flexDirection: "column", gap: 16 }}>
+      {!isDream && !isSound && !isImagination && !isTime && !isFear && !isLove && !isFragments && <div style={{ padding: "28px 20px 20px", display: "flex", flexDirection: "column", gap: 16 }}>
         {theme.content.map((item, i) => (
           <div key={i} onClick={() => item.type !== "song" && setActiveIdx(activeIdx === i ? null : i)} style={{
             background: activeIdx === i ? `linear-gradient(135deg, ${theme.color}22, ${theme.color}0a)` : "rgba(255,255,255,0.03)",
