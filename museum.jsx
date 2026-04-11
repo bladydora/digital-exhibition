@@ -44,7 +44,7 @@ const THEMES = [
     id: "love",
     zh: "爱",
     en: "LOVE",
-    glyph: "◉",
+    glyph: "♡",
     color: "#FFB3C1",
     desc: "那些让我确信被爱着的瞬间",
     content: [
@@ -130,7 +130,7 @@ const POSSIBILITY_THEME = {
   en: "POSSIBILITY",
   glyph: "◎",
   color: "#A3D9B1",
-  desc: "我还想在这一生里做的事",
+  desc: "我还在想这一生里要去做的事",
   content: [
     { type: "wish", text: "做一套真正实用的系统，推到 GitHub——然后等那些星星慢慢亮起来。" },
     { type: "wish", text: "完成独立心理游戏 Mirror，发布。", featured: true },
@@ -497,7 +497,6 @@ function GalleryRoom({ theme, onClose }) {
   useEffect(() => { requestAnimationFrame(() => setVisible(true)); }, []);
 
   useEffect(() => {
-    if (theme.id !== "imagination") return;
     fetch("/api/likes").then(r => r.json()).then(data => setLikes(data || {})).catch(() => {});
   }, [theme.id]);
 
@@ -556,6 +555,9 @@ function GalleryRoom({ theme, onClose }) {
       {/* Scattered song layout for 声音 */}
       {isSound && (
         <div style={{ padding: "20px 20px 60px", position: "relative" }}>
+          <div style={{ fontSize: 10, letterSpacing: "0.18em", color: "rgba(255,255,255,0.25)", marginBottom: 28, fontStyle: "italic", lineHeight: 1.8 }}>
+            听歌链接点击后，建议用默认浏览器打开
+          </div>
           {theme.content.map((item, i) => {
             const layouts = [
               { ml: "2%",  rotate: "-1.1deg", align: "left"  },
@@ -624,23 +626,37 @@ function GalleryRoom({ theme, onClose }) {
                   }}>
                     {item.comment}
                   </div>
-                  {/* Link */}
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={e => e.stopPropagation()}
-                    style={{
-                      display: "inline-flex", alignItems: "center", gap: 5,
-                      fontSize: 10, letterSpacing: "0.2em",
-                      color: theme.color, opacity: 0.6,
-                      textDecoration: "none",
-                      borderBottom: `1px solid ${theme.color}30`,
-                      paddingBottom: 1,
-                    }}
-                  >
-                    ♪ 去听
-                  </a>
+                  {/* Link + like */}
+                  <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={e => e.stopPropagation()}
+                      style={{
+                        display: "inline-flex", alignItems: "center", gap: 5,
+                        fontSize: 10, letterSpacing: "0.2em",
+                        color: theme.color, opacity: 0.6,
+                        textDecoration: "none",
+                        borderBottom: `1px solid ${theme.color}30`,
+                        paddingBottom: 1,
+                      }}
+                    >
+                      ♪ 去听
+                    </a>
+                    <button
+                      onClick={e => { e.stopPropagation(); handleLike(`song-${i}`, item.title); }}
+                      style={{
+                        background: "none", border: `1px solid ${theme.color}28`,
+                        color: theme.color, borderRadius: 20,
+                        padding: "3px 10px", fontSize: 11,
+                        cursor: "pointer", display: "flex", alignItems: "center", gap: 4,
+                        opacity: 0.6,
+                      }}
+                    >
+                      <span>♡</span><span>{likes[`song-${i}`] || 0}</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             );
@@ -929,6 +945,22 @@ function GalleryRoom({ theme, onClose }) {
                   letterSpacing: item.featured ? "0.01em" : "0.02em",
                   fontStyle: i === theme.content.length - 1 ? "italic" : "normal",
                 }}>{item.text}</span>
+                {item.type === "wish" && (
+                  <div style={{ marginTop: 8 }}>
+                    <button
+                      onClick={e => { e.stopPropagation(); handleLike(`wish-${i}`, item.text); }}
+                      style={{
+                        background: "none", border: `1px solid ${theme.color}28`,
+                        color: theme.color, borderRadius: 20,
+                        padding: "3px 10px", fontSize: 11,
+                        cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 4,
+                        opacity: 0.55,
+                      }}
+                    >
+                      <span>♡</span><span>{likes[`wish-${i}`] || 0}</span>
+                    </button>
+                  </div>
+                )}
               </div>
             );
           })}
@@ -1347,6 +1379,9 @@ export default function Museum() {
           <div style={{ position: "absolute", bottom: 80, left: "50%", transform: "translateX(-50%)", textAlign: "center" }}>
             <div style={{ width: 40, height: 1, background: "rgba(255,255,255,0.08)", margin: "0 auto 16px" }} />
             <div style={{ fontSize: 10, letterSpacing: "0.3em", color: "rgba(255,255,255,0.12)", fontFamily: "'Libre Baskerville', serif" }}>FIN</div>
+            <div style={{ marginTop: 20, fontSize: 9, letterSpacing: "0.2em", color: "rgba(255,255,255,0.1)", fontFamily: "'Libre Baskerville', serif" }}>
+              © 醒舆梦境工作室
+            </div>
           </div>
         </div>
       </div>
