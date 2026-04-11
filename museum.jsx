@@ -616,7 +616,7 @@ export default function Museum() {
           <div style={{ fontSize: 13, letterSpacing: "0.3em", color: "rgba(255,255,255,0.25)", marginBottom: 48 }}>DIGITAL MUSEUM</div>
           <div style={{ width: 40, height: 1, background: "rgba(200,162,255,0.4)", margin: "0 auto 48px" }} />
           <div style={{ fontSize: 14, color: "rgba(255,255,255,0.4)", marginBottom: 8, fontStyle: "italic", lineHeight: 1.7 }}>
-            八座展厅，八种存在的切面<br />
+            九座展厅，九种存在的切面<br />
             <span style={{ fontSize: 12, opacity: 0.6 }}>滚动廊道，等待发光的门</span>
           </div>
           <div style={{ marginTop: 52, animation: "fadeUp 1.2s ease 0.4s both", opacity: 0 }}>
