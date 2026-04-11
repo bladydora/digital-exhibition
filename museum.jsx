@@ -264,7 +264,7 @@ function GalleryRoom({ theme, onClose }) {
             return (
               <div key={i} style={{
                 marginLeft: l.ml,
-                marginBottom: i === theme.content.length - 1 ? 0 : 28,
+                marginBottom: i === theme.content.length - 1 ? 0 : 52,
                 transform: `rotate(${l.rotate})`,
                 opacity: visible ? l.op : 0,
                 transition: `opacity 0.6s ease ${0.1 + i * 0.1}s, transform 0.6s ease ${0.1 + i * 0.1}s`,
