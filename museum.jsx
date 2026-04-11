@@ -113,7 +113,7 @@ const POSSIBILITY_THEME = {
   desc: "我还想在这一生里做的事",
   content: [
     { type: "wish", text: "做一套真正实用的系统，推到 GitHub——然后等那些星星慢慢亮起来。" },
-    { type: "wish", text: "完成 Mirror 心理游戏。" },
+    { type: "wish", text: "完成 Mirror 心理游戏，发布。" },
     { type: "wish", text: "坦桑尼亚。大迁徙的尘土、猴面包树的剪影，站在那里什么都不用说。" },
     { type: "wish", text: "南美——马丘比丘、热带雨林、复活节岛。三个地方，一次或者分三次。" },
     { type: "wish", text: "北欧的极光。最好是零下很多度的那种晚上，一个人或者两个人。" },
@@ -121,7 +121,7 @@ const POSSIBILITY_THEME = {
     { type: "wish", text: "创业。不一定要很大，但要掌握自己生活的节奏。" },
     { type: "wish", text: "在西塘开一个创意主题馆——Magic Cube。有点像梦，但梦也可以有地址。" },
     { type: "wish", text: "吃银丝粉。" },
-    { type: "wish", text: "……未完待续。" },
+    { type: "wish", text: "……未完待续" },
   ],
 };
 
@@ -220,10 +220,14 @@ function GalleryRoom({ theme, onClose }) {
 
   const typeIcon = { quote: "「」", memory: "♡", wish: "◈", thought: "∞", shadow: "◌", fragment: "◇", "image-placeholder": "⊡", song: "♪" };
 
+  const isDream = theme.id === "dream";
+
   return (
     <div style={{
       position: "fixed", inset: 0, zIndex: 100,
-      background: `radial-gradient(ellipse at 30% 20%, ${theme.color}18 0%, #080810 60%)`,
+      background: isDream
+        ? `radial-gradient(ellipse at 50% 30%, ${theme.color}09 0%, #050508 65%)`
+        : `radial-gradient(ellipse at 30% 20%, ${theme.color}18 0%, #080810 60%)`,
       display: "flex", flexDirection: "column",
       opacity: visible ? 1 : 0, transition: "opacity 0.5s ease",
       overflowY: "auto", fontFamily: "'Cormorant Garamond', 'Noto Serif SC', serif",
@@ -240,7 +244,49 @@ function GalleryRoom({ theme, onClose }) {
         <button onClick={handleClose} style={{ background: "none", border: "1px solid rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.5)", width: 40, height: 40, borderRadius: "50%", cursor: "pointer", fontSize: 18, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 4 }}>×</button>
       </div>
       <div style={{ margin: "24px 24px 0", height: 1, background: `linear-gradient(90deg, ${theme.color}60, transparent)`, flexShrink: 0 }} />
-      <div style={{ padding: "28px 20px 20px", display: "flex", flexDirection: "column", gap: 16 }}>
+      {/* Scattered wish layout for 可能性 */}
+      {isDream && (
+        <div style={{ padding: "20px 20px 60px", position: "relative" }}>
+          {theme.content.map((item, i) => {
+            const layouts = [
+              { ml: "2%",  rotate: "-1.2deg", size: 15, op: 0.85 },
+              { ml: "42%", rotate: "0.9deg",  size: 13, op: 0.65 },
+              { ml: "6%",  rotate: "1.4deg",  size: 16, op: 0.88 },
+              { ml: "28%", rotate: "-0.6deg", size: 14, op: 0.75 },
+              { ml: "4%",  rotate: "0.4deg",  size: 15, op: 0.82 },
+              { ml: "48%", rotate: "-1.7deg", size: 13, op: 0.62 },
+              { ml: "10%", rotate: "1.1deg",  size: 16, op: 0.90 },
+              { ml: "33%", rotate: "-0.8deg", size: 14, op: 0.78 },
+              { ml: "18%", rotate: "0.6deg",  size: 15, op: 0.80 },
+              { ml: "8%",  rotate: "0deg",    size: 12, op: 0.40 },
+            ];
+            const l = layouts[i] || layouts[0];
+            return (
+              <div key={i} style={{
+                marginLeft: l.ml,
+                marginBottom: i === theme.content.length - 1 ? 0 : 28,
+                transform: `rotate(${l.rotate})`,
+                opacity: visible ? l.op : 0,
+                transition: `opacity 0.6s ease ${0.1 + i * 0.1}s, transform 0.6s ease ${0.1 + i * 0.1}s`,
+                maxWidth: "72%",
+              }}>
+                <span style={{ color: theme.color, fontSize: 11, opacity: 0.5, marginRight: 8 }}>◈</span>
+                <span style={{
+                  fontSize: l.size,
+                  color: "rgba(255,255,255,0.82)",
+                  fontWeight: 300,
+                  lineHeight: 1.7,
+                  letterSpacing: "0.02em",
+                  fontStyle: i === theme.content.length - 1 ? "italic" : "normal",
+                }}>{item.text}</span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Standard card layout for all other rooms */}
+      {!isDream && <div style={{ padding: "28px 20px 20px", display: "flex", flexDirection: "column", gap: 16 }}>
         {theme.content.map((item, i) => (
           <div key={i} onClick={() => item.type !== "song" && setActiveIdx(activeIdx === i ? null : i)} style={{
             background: activeIdx === i ? `linear-gradient(135deg, ${theme.color}22, ${theme.color}0a)` : "rgba(255,255,255,0.03)",
@@ -285,10 +331,10 @@ function GalleryRoom({ theme, onClose }) {
             </div>
           </div>
         ))}
-      </div>
+      </div>}
       {theme.id === "mirror" && <MirrorCommentSection theme={theme} />}
       {theme.id !== "mirror" && <div style={{ height: 60 }} />}
-      <div style={{ position: "fixed", right: -20, bottom: 40, fontSize: 180, color: theme.color, opacity: 0.03, pointerEvents: "none", fontFamily: "serif", lineHeight: 1 }}>{theme.glyph}</div>
+      <div style={{ position: "fixed", right: -20, bottom: 40, fontSize: 180, color: theme.color, opacity: isDream ? 0.012 : 0.03, pointerEvents: "none", fontFamily: "serif", lineHeight: 1 }}>{theme.glyph}</div>
     </div>
   );
 }
