@@ -107,10 +107,7 @@ const THEMES = [
     glyph: "◫",
     color: "#A8C8E8",
     desc: "别人眼中的你，是另一种真实",
-    content: [
-      { type: "quote", text: "你在别人眼中的样子，往往比你想象的更温柔。" },
-      { type: "quote", text: "镜子只能照出表面，而有人看见了更深的东西。" },
-    ],
+    content: [],
   },
   {
     id: "sound",
@@ -157,6 +154,32 @@ const POSSIBILITY_THEME = {
 
 const DOOR_WIDTHS = [160, 140, 180, 150, 170, 145, 165];
 
+// ── Mirror SVG ───────────────────────────────────────────────────────────────
+function MirrorSVG({ color }) {
+  return (
+    <svg width="130" height="178" viewBox="0 0 130 178" fill="none" xmlns="http://www.w3.org/2000/svg">
+      {/* Outer ornate frame */}
+      <ellipse cx="65" cy="108" rx="56" ry="72" stroke={color} strokeWidth="1.5" strokeOpacity="0.45" />
+      {/* Inner mirror surface */}
+      <ellipse cx="65" cy="108" rx="47" ry="63" fill={`${color}07`} stroke={color} strokeWidth="0.8" strokeOpacity="0.2" />
+      {/* Top crown decoration */}
+      <path d="M42 38 Q55 22 65 18 Q75 22 88 38" stroke={color} strokeWidth="1.2" strokeOpacity="0.4" fill="none" strokeLinecap="round" />
+      <circle cx="65" cy="16" r="3.5" fill={color} fillOpacity="0.3" />
+      <circle cx="42" cy="38" r="2" fill={color} fillOpacity="0.2" />
+      <circle cx="88" cy="38" r="2" fill={color} fillOpacity="0.2" />
+      {/* Side decorative curves */}
+      <path d="M9 108 Q4 98 9 88" stroke={color} strokeWidth="1" strokeOpacity="0.25" fill="none" strokeLinecap="round" />
+      <path d="M121 108 Q126 98 121 88" stroke={color} strokeWidth="1" strokeOpacity="0.25" fill="none" strokeLinecap="round" />
+      {/* Bottom foot */}
+      <path d="M50 178 Q65 170 80 178" stroke={color} strokeWidth="1.2" strokeOpacity="0.3" fill="none" strokeLinecap="round" />
+      <line x1="65" y1="170" x2="65" y2="178" stroke={color} strokeWidth="1" strokeOpacity="0.25" />
+      {/* Reflection glints */}
+      <line x1="40" y1="78" x2="50" y2="65" stroke="white" strokeWidth="1.2" strokeOpacity="0.1" strokeLinecap="round" />
+      <line x1="44" y1="92" x2="50" y2="85" stroke="white" strokeWidth="0.8" strokeOpacity="0.07" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 // ── Mirror comment section ──────────────────────────────────────────────────
 function MirrorCommentSection({ theme }) {
   const [comments, setComments] = useState([]);
@@ -164,6 +187,8 @@ function MirrorCommentSection({ theme }) {
   const [text, setText] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [flipped, setFlipped] = useState(false);
+  const [isPublic, setIsPublic] = useState(true);
 
   useEffect(() => {
     fetch("/api/mirror")
@@ -175,32 +200,130 @@ function MirrorCommentSection({ theme }) {
   const submit = async () => {
     if (!text.trim()) return;
     const entry = { name: name.trim() || "匿名访客", text: text.trim(), time: new Date().toLocaleDateString("zh-CN") };
-    setComments(prev => [entry, ...prev]);
+    if (isPublic) setComments(prev => [entry, ...prev]);
     setName(""); setText(""); setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 2000);
     await fetch("/api/mirror", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: entry.text, name: entry.name }),
+      body: JSON.stringify({ text: entry.text, name: entry.name, isPublic }),
     }).catch(() => {});
   };
 
   const inputStyle = {
     background: "rgba(255,255,255,0.05)", border: `1px solid ${theme.color}35`,
-    borderRadius: 8, padding: "10px 14px", color: "rgba(255,255,255,0.85)",
-    fontSize: 14, fontFamily: "'Noto Serif SC', 'Cormorant Garamond', serif",
-    outline: "none", width: "100%",
+    borderRadius: 8, padding: "9px 12px", color: "rgba(255,255,255,0.85)",
+    fontSize: 13, fontFamily: "'Noto Serif SC', 'Cormorant Garamond', serif",
+    outline: "none", width: "100%", boxSizing: "border-box",
   };
+
+  const toggleBtnStyle = (active) => ({
+    flex: 1, background: active ? `${theme.color}18` : "none",
+    border: `1px solid ${active ? theme.color + "55" : theme.color + "22"}`,
+    color: active ? theme.color : "rgba(255,255,255,0.3)",
+    borderRadius: 6, padding: "7px 0", fontSize: 11,
+    letterSpacing: "0.15em", cursor: "pointer",
+    transition: "all 0.2s ease",
+  });
 
   return (
     <div style={{ padding: "0 20px 60px" }}>
-      <div style={{ margin: "4px 0 24px", height: 1, background: `linear-gradient(90deg, ${theme.color}40, transparent)` }} />
-      <div style={{ fontSize: 10, letterSpacing: "0.3em", color: theme.color, opacity: 0.6, marginBottom: 20, fontFamily: "'Libre Baskerville', serif" }}>
-        留下你眼中的她
+      <div style={{ margin: "4px 0 28px", height: 1, background: `linear-gradient(90deg, ${theme.color}40, transparent)` }} />
+
+      {/* Attributed quote */}
+      <div style={{ marginBottom: 36, paddingLeft: 14, borderLeft: `2px solid ${theme.color}30` }}>
+        <p style={{ margin: "0 0 10px", fontSize: 14, lineHeight: 1.9, color: "rgba(255,255,255,0.68)", fontStyle: "italic", letterSpacing: "0.02em" }}>
+          每当两个人相遇时，实际上有六个人存在。那就是各自眼中的自己，各自在对方眼中的自己，以及各自真实的自我。
+        </p>
+        <div style={{ fontSize: 10, letterSpacing: "0.22em", color: theme.color, opacity: 0.5, fontFamily: "'Libre Baskerville', serif" }}>
+          —— 劳伦斯·彼得
+        </div>
       </div>
+
+      {/* Flip card */}
+      <div style={{ perspective: "1000px", width: "100%", marginBottom: 36 }}>
+        <div
+          style={{
+            position: "relative", width: "100%", height: "300px",
+            transformStyle: "preserve-3d",
+            transition: "transform 0.85s cubic-bezier(0.4,0,0.2,1)",
+            transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
+            cursor: flipped ? "default" : "pointer",
+          }}
+          onClick={() => !flipped && setFlipped(true)}
+        >
+          {/* ── Front: mirror ── */}
+          <div style={{
+            position: "absolute", inset: 0,
+            backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden",
+            display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+          }}>
+            <MirrorSVG color={theme.color} />
+            <div style={{ marginTop: 14, fontSize: 10, letterSpacing: "0.28em", color: theme.color, opacity: 0.38, fontFamily: "'Libre Baskerville', serif" }}>
+              点击翻转
+            </div>
+          </div>
+
+          {/* ── Back: form ── */}
+          <div
+            onClick={e => e.stopPropagation()}
+            style={{
+              position: "absolute", inset: 0,
+              backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden",
+              transform: "rotateY(180deg)",
+              background: `rgba(168,200,232,0.04)`,
+              border: `1px solid ${theme.color}22`,
+              borderRadius: 14,
+              padding: "22px 18px",
+              display: "flex", flexDirection: "column", gap: 10,
+              boxSizing: "border-box",
+            }}
+          >
+            {!submitted ? (
+              <>
+                <div style={{ fontSize: 9, letterSpacing: "0.3em", color: theme.color, opacity: 0.5, fontFamily: "'Libre Baskerville', serif" }}>
+                  留下你镜子中的她
+                </div>
+                <input
+                  value={name} onChange={e => setName(e.target.value)}
+                  placeholder="你的名字（可选）" style={inputStyle}
+                />
+                <textarea
+                  value={text} onChange={e => setText(e.target.value)}
+                  placeholder="写下你眼中的她……" rows={3}
+                  style={{ ...inputStyle, resize: "none", lineHeight: 1.7 }}
+                />
+                {/* Public / Private toggle */}
+                <div style={{ display: "flex", gap: 8 }}>
+                  <button onClick={() => setIsPublic(true)} style={toggleBtnStyle(isPublic)}>公开</button>
+                  <button onClick={() => setIsPublic(false)} style={toggleBtnStyle(!isPublic)}>私下</button>
+                </div>
+                <button
+                  onClick={submit}
+                  style={{
+                    background: "none", border: `1px solid ${theme.color}50`,
+                    color: theme.color, padding: "10px 0", borderRadius: 8,
+                    fontSize: 11, letterSpacing: "0.25em", cursor: "pointer",
+                    fontFamily: "'Libre Baskerville', serif",
+                  }}
+                >
+                  留下印象
+                </button>
+              </>
+            ) : (
+              <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <div style={{ textAlign: "center", color: theme.color, fontSize: 13, lineHeight: 2, fontStyle: "italic", letterSpacing: "0.06em", opacity: 0.88 }}>
+                  已经把你的光束，<br />反射到她的世界里 ✦
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Comments list */}
       {loading && <div style={{ fontSize: 12, color: "rgba(255,255,255,0.2)", marginBottom: 16, fontStyle: "italic" }}>加载中…</div>}
       {!loading && comments.length > 0 && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 24 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {comments.map((c, i) => (
             <div key={i} style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${theme.color}20`, borderRadius: 10, padding: "14px 16px" }}>
               <div style={{ fontSize: 11, color: theme.color, opacity: 0.65, marginBottom: 6, letterSpacing: "0.05em" }}>{c.name} · {c.time}</div>
@@ -208,17 +331,6 @@ function MirrorCommentSection({ theme }) {
             </div>
           ))}
         </div>
-      )}
-      {!submitted ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <input value={name} onChange={e => setName(e.target.value)} placeholder="你的名字（可选）" style={inputStyle} />
-          <textarea value={text} onChange={e => setText(e.target.value)} placeholder="写下你眼中的她……" rows={3} style={{ ...inputStyle, resize: "none", lineHeight: 1.7 }} />
-          <button onClick={submit} style={{ background: "none", border: `1px solid ${theme.color}50`, color: theme.color, padding: "11px 0", borderRadius: 8, fontSize: 11, letterSpacing: "0.25em", cursor: "pointer", fontFamily: "'Libre Baskerville', serif" }}>
-            留下印象
-          </button>
-        </div>
-      ) : (
-        <div style={{ textAlign: "center", color: theme.color, fontSize: 14, opacity: 0.8, padding: "20px 0" }}>已记录 ✦</div>
       )}
     </div>
   );

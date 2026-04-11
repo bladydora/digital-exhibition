@@ -20,6 +20,13 @@ export default async function handler(req, res) {
         body: JSON.stringify({
           sorts: [{ timestamp: "created_time", direction: "descending" }],
           page_size: 50,
+          // Return public comments, or old entries that predate the 公开 field
+          filter: {
+            or: [
+              { property: "公开", select: { equals: "公开" } },
+              { property: "公开", select: { is_empty: true } },
+            ],
+          },
         }),
       }
     );
@@ -33,7 +40,7 @@ export default async function handler(req, res) {
   }
 
   if (req.method === "POST") {
-    const { text, name } = req.body;
+    const { text, name, isPublic } = req.body;
     if (!text?.trim()) return res.status(400).json({ error: "内容不能为空" });
 
     const response = await fetch("https://api.notion.com/v1/pages", {
@@ -48,6 +55,7 @@ export default async function handler(req, res) {
         properties: {
           留言内容: { title: [{ text: { content: text.trim() } }] },
           留言者: { rich_text: [{ text: { content: name?.trim() || "匿名访客" } }] },
+          公开: { select: { name: isPublic === false ? "私下" : "公开" } },
         },
       }),
     });
