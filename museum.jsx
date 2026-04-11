@@ -65,8 +65,12 @@ const THEMES = [
     content: [
       { type: "thought", text: "此刻，地球上有八十亿人同时活着。其中绝大多数，你永远不会遇见。" },
       { type: "thought", text: "一百年前出生的人，死时看见了飞机。你出生时，没有人知道互联网是什么。" },
+      { type: "time-deco", src: "/images/time-deco.jpg" },
+      { type: "dated-memory", date: "2026 · 03 · 27", text: "那个午后，阳光带着滤镜。我站在时间的虚空里，看见了三年前的岱岱，并和她拥抱。时间在流淌，而守护的力量让它折叠。" },
       { type: "thought", text: "你现在的年纪，正好是你父母曾经拥有过的年纪。" },
+      { type: "dated-memory", date: "2023 · 09", text: "小羊突然打来一个电话。十年的空间距离，在瞬间坍缩成一个点。新一轮的同频共振，从那一刻重新全量打开。" },
       { type: "thought", text: "所有「以后再说」的事，都消耗着等待它们的时间。" },
+      { type: "time-image", src: "/images/time-flower.jpg", caption: "四季更替，我以为时间是周而复始的循环。每年四月，用滴胶封存一朵花——直到，那些原本隔着不同时间循环的花朵，被拉齐到了同一个空间里。" },
       { type: "thought", text: "你五岁时的某一天，现在回忆不起来了。但它发生过。" },
     ],
   },
@@ -252,6 +256,7 @@ function GalleryRoom({ theme, onClose }) {
   const isDream = theme.id === "dream";
   const isSound = theme.id === "sound";
   const isImagination = theme.id === "imagination";
+  const isTime = theme.id === "time";
 
   return (
     <div style={{
@@ -364,6 +369,119 @@ function GalleryRoom({ theme, onClose }) {
                     ♪ 去听
                   </a>
                 </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Time gallery — journal-style scattered layout */}
+      {isTime && (
+        <div style={{ padding: "28px 22px 60px", position: "relative" }}>
+          {theme.content.map((item, i) => {
+            const layouts = [
+              { ml: "2%",  rotate: "-0.5deg", w: "82%" },
+              { ml: "10%", rotate: "0.4deg",  w: "78%" },
+              { ml: "1%",  rotate: "0.2deg",  w: "85%" },
+              { ml: "6%",  rotate: "-0.7deg", w: "80%" },
+              { ml: "14%", rotate: "0.6deg",  w: "76%" },
+              { ml: "3%",  rotate: "-0.3deg", w: "83%" },
+              { ml: "8%",  rotate: "0.5deg",  w: "79%" },
+              { ml: "0%",  rotate: "-0.6deg", w: "86%" },
+              { ml: "12%", rotate: "0.3deg",  w: "77%" },
+            ];
+            const l = layouts[i % layouts.length];
+
+            if (item.type === "time-deco") {
+              return (
+                <div key={i} style={{
+                  marginLeft: "5%", marginBottom: 36,
+                  width: "78%",
+                  transform: "rotate(-0.8deg)",
+                  opacity: visible ? 0.82 : 0,
+                  transition: `opacity 0.6s ease ${0.1 + i * 0.08}s`,
+                }}>
+                  <img src={item.src} alt="" style={{
+                    width: "100%", display: "block",
+                    borderRadius: 4,
+                    objectFit: "cover",
+                    boxShadow: `0 4px 24px rgba(0,0,0,0.5), 0 1px 4px ${theme.color}18`,
+                  }} />
+                </div>
+              );
+            }
+
+            if (item.type === "time-image") {
+              return (
+                <div key={i} style={{
+                  marginLeft: l.ml, marginBottom: 36,
+                  width: l.w,
+                  transform: `rotate(${l.rotate})`,
+                  opacity: visible ? 1 : 0,
+                  transition: `opacity 0.6s ease ${0.1 + i * 0.08}s`,
+                }}>
+                  <img src={item.src} alt="" style={{
+                    width: "100%", display: "block",
+                    borderRadius: 4,
+                    objectFit: "cover",
+                    boxShadow: `0 4px 24px rgba(0,0,0,0.5), 0 1px 4px ${theme.color}18`,
+                  }} />
+                  <p style={{
+                    margin: "12px 0 0",
+                    fontSize: 13, lineHeight: 1.85,
+                    color: "rgba(255,255,255,0.52)",
+                    fontStyle: "italic",
+                    letterSpacing: "0.02em",
+                  }}>{item.caption}</p>
+                </div>
+              );
+            }
+
+            if (item.type === "dated-memory") {
+              return (
+                <div key={i} style={{
+                  marginLeft: l.ml, marginBottom: 40,
+                  width: l.w,
+                  transform: `rotate(${l.rotate})`,
+                  opacity: visible ? 1 : 0,
+                  transition: `opacity 0.6s ease ${0.1 + i * 0.08}s`,
+                }}>
+                  <div style={{
+                    fontSize: 10, letterSpacing: "0.3em",
+                    color: theme.color, opacity: 0.55,
+                    marginBottom: 8,
+                    fontFamily: "'Libre Baskerville', serif",
+                  }}>{item.date}</div>
+                  <p style={{
+                    margin: 0,
+                    fontSize: 15, lineHeight: 1.9,
+                    color: "rgba(255,255,255,0.82)",
+                    fontWeight: 300,
+                    letterSpacing: "0.02em",
+                  }}>{item.text}</p>
+                </div>
+              );
+            }
+
+            // type === "thought"
+            return (
+              <div key={i} style={{
+                marginLeft: l.ml, marginBottom: 36,
+                width: l.w,
+                transform: `rotate(${l.rotate})`,
+                opacity: visible ? 0.65 : 0,
+                transition: `opacity 0.6s ease ${0.1 + i * 0.08}s`,
+                borderLeft: `1px solid ${theme.color}28`,
+                paddingLeft: 14,
+              }}>
+                <p style={{
+                  margin: 0,
+                  fontSize: 13, lineHeight: 1.85,
+                  color: "rgba(255,255,255,0.7)",
+                  fontWeight: 300,
+                  fontStyle: "italic",
+                  letterSpacing: "0.02em",
+                }}>{item.text}</p>
               </div>
             );
           })}
@@ -493,7 +611,7 @@ function GalleryRoom({ theme, onClose }) {
       )}
 
       {/* Standard card layout for all other rooms */}
-      {!isDream && !isSound && !isImagination && <div style={{ padding: "28px 20px 20px", display: "flex", flexDirection: "column", gap: 16 }}>
+      {!isDream && !isSound && !isImagination && !isTime && <div style={{ padding: "28px 20px 20px", display: "flex", flexDirection: "column", gap: 16 }}>
         {theme.content.map((item, i) => (
           <div key={i} onClick={() => item.type !== "song" && setActiveIdx(activeIdx === i ? null : i)} style={{
             background: activeIdx === i ? `linear-gradient(135deg, ${theme.color}22, ${theme.color}0a)` : "rgba(255,255,255,0.03)",
