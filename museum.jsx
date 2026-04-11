@@ -112,11 +112,16 @@ const POSSIBILITY_THEME = {
   color: "#A3D9B1",
   desc: "我还想在这一生里做的事",
   content: [
-    { type: "wish", text: "在风洞里听懂风的语言，然后离开它。" },
-    { type: "wish", text: "写一本关于AI与人类意识的书，用中文。" },
-    { type: "wish", text: "带孩子看一次真正的星空——没有光污染的那种。" },
-    { type: "wish", text: "做一个产品，让一百个陌生人的生活变轻一点。" },
-    { type: "wish", text: "有一天不再需要证明自己的价值。" },
+    { type: "wish", text: "做一套真正实用的系统，推到 GitHub——然后等那些星星慢慢亮起来。" },
+    { type: "wish", text: "完成 Mirror 心理游戏。" },
+    { type: "wish", text: "坦桑尼亚。大迁徙的尘土、猴面包树的剪影，站在那里什么都不用说。" },
+    { type: "wish", text: "南美——马丘比丘、热带雨林、复活节岛。三个地方，一次或者分三次。" },
+    { type: "wish", text: "北欧的极光。最好是零下很多度的那种晚上，一个人或者两个人。" },
+    { type: "wish", text: "亲手做一只风筝，带去潍坊参加风筝节，让它飞起来。" },
+    { type: "wish", text: "创业。不一定要很大，但要掌握自己生活的节奏。" },
+    { type: "wish", text: "在西塘开一个创意主题馆——Magic Cube。有点像梦，但梦也可以有地址。" },
+    { type: "wish", text: "吃银丝粉。" },
+    { type: "wish", text: "……未完待续。" },
   ],
 };
 
