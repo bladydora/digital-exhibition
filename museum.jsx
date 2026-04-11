@@ -373,7 +373,7 @@ function GalleryRoom({ theme, onClose }) {
 
       {/* Time gallery — journal-style scattered layout */}
       {isTime && (
-        <div style={{ padding: "28px 22px 60px", position: "relative" }}>
+        <div style={{ padding: "28px 22px 80px", position: "relative" }}>
           {theme.content.map((item, i) => {
             const layouts = [
               { ml: "2%",  rotate: "-0.5deg", w: "82%" },
@@ -391,7 +391,7 @@ function GalleryRoom({ theme, onClose }) {
             if (item.type === "time-deco") {
               return (
                 <div key={i} style={{
-                  marginLeft: "5%", marginBottom: 36,
+                  marginLeft: "5%", marginBottom: 64,
                   width: "78%",
                   transform: "rotate(-0.8deg)",
                   opacity: visible ? 0.82 : 0,
@@ -410,7 +410,7 @@ function GalleryRoom({ theme, onClose }) {
             if (item.type === "time-image") {
               return (
                 <div key={i} style={{
-                  marginLeft: l.ml, marginBottom: 36,
+                  marginLeft: l.ml, marginBottom: 64,
                   width: l.w,
                   transform: `rotate(${l.rotate})`,
                   opacity: visible ? 1 : 0,
@@ -436,7 +436,7 @@ function GalleryRoom({ theme, onClose }) {
             if (item.type === "dated-memory") {
               return (
                 <div key={i} style={{
-                  marginLeft: l.ml, marginBottom: 40,
+                  marginLeft: l.ml, marginBottom: 64,
                   width: l.w,
                   transform: `rotate(${l.rotate})`,
                   opacity: visible ? 1 : 0,
@@ -463,7 +463,7 @@ function GalleryRoom({ theme, onClose }) {
               return (
                 <div key={i} style={{
                   marginLeft: "8%",
-                  marginTop: 16,
+                  marginTop: 32,
                   marginBottom: 0,
                   opacity: visible ? 1 : 0,
                   transition: `opacity 0.9s ease ${0.1 + i * 0.08}s`,
