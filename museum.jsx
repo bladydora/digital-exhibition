@@ -78,11 +78,21 @@ const THEMES = [
     color: "#9BB8D4",
     desc: "那些我愿意正视的黑暗",
     content: [
-      { type: "shadow", text: "害怕有一天，我的努力仍然不够。" },
-      { type: "shadow", text: "害怕被需要，却不是被真正看见。" },
-      { type: "shadow", text: "害怕时间过去了，而我只是应付了它。" },
-      { type: "shadow", text: "害怕孩子长大后记得的不是最好的那个我。" },
-      { type: "shadow", text: "但站在这里展出它们，已经是一种勇气。" },
+      { type: "fear-cloud", tags: [
+        { word: "无价值感",  size: 22, op: 0.90, ml: "8%",  rotate: "-1.2deg" },
+        { word: "不自由",    size: 26, op: 0.85, ml: "44%", rotate: "0.8deg"  },
+        { word: "循规蹈矩",  size: 17, op: 0.65, ml: "14%", rotate: "1.0deg"  },
+        { word: "不被看见",  size: 20, op: 0.78, ml: "38%", rotate: "-0.6deg" },
+        { word: "虚度",      size: 28, op: 0.55, ml: "6%",  rotate: "0.4deg"  },
+        { word: "麻木",      size: 16, op: 0.50, ml: "55%", rotate: "-1.5deg" },
+        { word: "失格",      size: 24, op: 0.72, ml: "20%", rotate: "1.3deg"  },
+        { word: "平庸",      size: 19, op: 0.60, ml: "60%", rotate: "-0.4deg" },
+        { word: "妥协",      size: 21, op: 0.68, ml: "10%", rotate: "-0.9deg" },
+        { word: "停滞",      size: 15, op: 0.45, ml: "48%", rotate: "0.6deg"  },
+        { word: "不够好",    size: 18, op: 0.80, ml: "25%", rotate: "-1.8deg" },
+        { word: "被遗忘",    size: 23, op: 0.62, ml: "3%",  rotate: "0.3deg"  },
+        { word: "孤岛",      size: 14, op: 0.38, ml: "65%", rotate: "1.1deg"  },
+      ]},
     ],
   },
   {
@@ -364,6 +374,7 @@ function GalleryRoom({ theme, onClose }) {
   const isSound = theme.id === "sound";
   const isImagination = theme.id === "imagination";
   const isTime = theme.id === "time";
+  const isFear = theme.id === "fear";
 
   return (
     <div style={{
@@ -479,6 +490,30 @@ function GalleryRoom({ theme, onClose }) {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Fear gallery — floating keyword cloud */}
+      {isFear && (
+        <div style={{ padding: "32px 20px 80px", position: "relative" }}>
+          {theme.content[0]?.tags?.map((tag, i) => (
+            <div key={i} style={{
+              marginLeft: tag.ml,
+              marginBottom: 28,
+              transform: `rotate(${tag.rotate})`,
+              opacity: visible ? tag.op : 0,
+              transition: `opacity 0.7s ease ${0.08 + i * 0.07}s`,
+              display: "inline-block",
+            }}>
+              <span style={{
+                fontSize: tag.size,
+                fontWeight: 300,
+                letterSpacing: "0.06em",
+                color: theme.color,
+                fontFamily: "'Noto Serif SC', 'Cormorant Garamond', serif",
+              }}>{tag.word}</span>
+            </div>
+          ))}
         </div>
       )}
 
@@ -767,7 +802,7 @@ function GalleryRoom({ theme, onClose }) {
       )}
 
       {/* Standard card layout for all other rooms */}
-      {!isDream && !isSound && !isImagination && !isTime && <div style={{ padding: "28px 20px 20px", display: "flex", flexDirection: "column", gap: 16 }}>
+      {!isDream && !isSound && !isImagination && !isTime && !isFear && <div style={{ padding: "28px 20px 20px", display: "flex", flexDirection: "column", gap: 16 }}>
         {theme.content.map((item, i) => (
           <div key={i} onClick={() => item.type !== "song" && setActiveIdx(activeIdx === i ? null : i)} style={{
             background: activeIdx === i ? `linear-gradient(135deg, ${theme.color}22, ${theme.color}0a)` : "rgba(255,255,255,0.03)",
