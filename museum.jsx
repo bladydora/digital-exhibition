@@ -113,7 +113,7 @@ const POSSIBILITY_THEME = {
   desc: "我还想在这一生里做的事",
   content: [
     { type: "wish", text: "做一套真正实用的系统，推到 GitHub——然后等那些星星慢慢亮起来。" },
-    { type: "wish", text: "完成 Mirror 心理游戏，发布。" },
+    { type: "wish", text: "完成独立心理游戏 Mirror，发布。", featured: true },
     { type: "wish", text: "坦桑尼亚。大迁徙的尘土、猴面包树的剪影，站在那里什么都不用说。" },
     { type: "wish", text: "南美——马丘比丘、热带雨林、复活节岛。三个地方，一次或者分三次。" },
     { type: "wish", text: "北欧的极光。最好是零下很多度的那种晚上，一个人或者两个人。" },
@@ -272,11 +272,11 @@ function GalleryRoom({ theme, onClose }) {
               }}>
                 <span style={{ color: theme.color, fontSize: 11, opacity: 0.5, marginRight: 8 }}>◈</span>
                 <span style={{
-                  fontSize: l.size,
-                  color: "rgba(255,255,255,0.82)",
-                  fontWeight: 300,
+                  fontSize: item.featured ? l.size + 6 : l.size,
+                  color: item.featured ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.82)",
+                  fontWeight: item.featured ? 500 : 300,
                   lineHeight: 1.7,
-                  letterSpacing: "0.02em",
+                  letterSpacing: item.featured ? "0.01em" : "0.02em",
                   fontStyle: i === theme.content.length - 1 ? "italic" : "normal",
                 }}>{item.text}</span>
               </div>
