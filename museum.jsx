@@ -329,23 +329,24 @@ function MirrorCommentSection({ theme }) {
 }
 
 // ── Fear Cloud ───────────────────────────────────────────────────────────────
+// bw === bh for all bubbles → perfect circles
 const FEAR_BUBBLES = [
-  { id: 0,  word: "无价值感",    size: 20, bold: true,  maxHp: 3, vertical: false, bw: 86,  bh: 86  },
-  { id: 1,  word: "不自由",      size: 21, bold: false, maxHp: 3, vertical: true,  bw: 50,  bh: 86  },
-  { id: 2,  word: "循规蹈矩",    size: 14, bold: false, maxHp: 2, vertical: false, bw: 80,  bh: 48  },
-  { id: 3,  word: "不被看见",    size: 17, bold: false, maxHp: 2, vertical: true,  bw: 50,  bh: 90  },
-  { id: 4,  word: "麻木",        size: 14, bold: false, maxHp: 1, vertical: true,  bw: 44,  bh: 68  },
-  { id: 5,  word: "失格",        size: 20, bold: false, maxHp: 2, vertical: true,  bw: 50,  bh: 80  },
-  { id: 6,  word: "妥协",        size: 17, bold: false, maxHp: 2, vertical: false, bw: 72,  bh: 46  },
-  { id: 7,  word: "停滞",        size: 13, bold: false, maxHp: 1, vertical: true,  bw: 42,  bh: 66  },
-  { id: 8,  word: "被胁迫",      size: 15, bold: false, maxHp: 2, vertical: false, bw: 76,  bh: 46  },
-  { id: 9,  word: "失去重要链接", size: 16, bold: true,  maxHp: 3, vertical: true,  bw: 56,  bh: 116 },
-  { id: 10, word: "困限于庸常",   size: 14, bold: false, maxHp: 2, vertical: false, bw: 92,  bh: 48  },
-  { id: 11, word: "穷困",        size: 16, bold: false, maxHp: 1, vertical: false, bw: 66,  bh: 44  },
-  { id: 12, word: "被拒绝",      size: 15, bold: false, maxHp: 2, vertical: false, bw: 76,  bh: 46  },
-  { id: 13, word: "被否定",      size: 15, bold: false, maxHp: 2, vertical: false, bw: 76,  bh: 46  },
-  { id: 14, word: "失去尊严",    size: 15, bold: false, maxHp: 2, vertical: false, bw: 82,  bh: 48  },
-  { id: 15, word: "犯错",        size: 16, bold: false, maxHp: 1, vertical: false, bw: 66,  bh: 44  },
+  { id: 0,  word: "无价值感",    size: 18, bold: true,  maxHp: 3, vertical: false, bw: 84,  bh: 84  },
+  { id: 1,  word: "不自由",      size: 18, bold: false, maxHp: 1, vertical: true,  bw: 84,  bh: 84  },
+  { id: 2,  word: "循规蹈矩",    size: 13, bold: false, maxHp: 1, vertical: false, bw: 76,  bh: 76  },
+  { id: 3,  word: "不被看见",    size: 14, bold: false, maxHp: 1, vertical: true,  bw: 88,  bh: 88  },
+  { id: 4,  word: "麻木",        size: 14, bold: false, maxHp: 1, vertical: true,  bw: 56,  bh: 56  },
+  { id: 5,  word: "失格",        size: 17, bold: false, maxHp: 1, vertical: true,  bw: 62,  bh: 62  },
+  { id: 6,  word: "妥协",        size: 16, bold: false, maxHp: 1, vertical: false, bw: 62,  bh: 62  },
+  { id: 7,  word: "停滞",        size: 13, bold: false, maxHp: 1, vertical: true,  bw: 56,  bh: 56  },
+  { id: 8,  word: "被胁迫",      size: 14, bold: false, maxHp: 1, vertical: false, bw: 72,  bh: 72  },
+  { id: 9,  word: "失去重要链接", size: 13, bold: true,  maxHp: 5, vertical: true,  bw: 112, bh: 112 },
+  { id: 10, word: "困限于庸常",   size: 13, bold: false, maxHp: 1, vertical: false, bw: 82,  bh: 82  },
+  { id: 11, word: "穷困",        size: 15, bold: false, maxHp: 1, vertical: false, bw: 60,  bh: 60  },
+  { id: 12, word: "被拒绝",      size: 14, bold: false, maxHp: 1, vertical: false, bw: 70,  bh: 70  },
+  { id: 13, word: "被否定",      size: 14, bold: false, maxHp: 1, vertical: false, bw: 70,  bh: 70  },
+  { id: 14, word: "失去尊严",    size: 13, bold: false, maxHp: 1, vertical: false, bw: 78,  bh: 78  },
+  { id: 15, word: "犯错",        size: 15, bold: false, maxHp: 1, vertical: false, bw: 60,  bh: 60  },
 ];
 
 // Dynamically compute a staggered grid layout for n bubbles
@@ -458,15 +459,28 @@ function FearCloud({ theme, visible }) {
           );
         })}
         {allPopped && (
-          <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", animation: "fcReveal 1.4s ease both" }}>
+          <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 28, animation: "fcReveal 1.4s ease both" }}>
             <p style={{
               textAlign: "center", fontSize: 15, lineHeight: 2.3,
               color: theme.color, fontStyle: "italic", letterSpacing: "0.05em",
               textShadow: `0 0 10px ${theme.color}ff, 0 0 22px ${theme.color}cc, 0 0 45px ${theme.color}88, 0 0 80px ${theme.color}44`,
               fontWeight: 300, margin: 0,
             }}>
-              恐惧是我们心中的阴影，<br />而勇气可以照亮它们
+              恐惧是我们心中的阴影，<br />而勇气可以照亮它们。<br />成为你自己的小太阳。
             </p>
+            {/* Sun icon */}
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"
+              style={{ filter: `drop-shadow(0 0 8px ${theme.color}cc) drop-shadow(0 0 20px ${theme.color}88)` }}>
+              <circle cx="24" cy="24" r="9" stroke={theme.color} strokeWidth="1.5" fill={`${theme.color}22`} />
+              {[0,30,60,90,120,150,180,210,240,270,300,330].map((deg, i) => {
+                const rad = (deg * Math.PI) / 180;
+                const x1 = 24 + Math.cos(rad) * 13;
+                const y1 = 24 + Math.sin(rad) * 13;
+                const x2 = 24 + Math.cos(rad) * (i % 2 === 0 ? 21 : 18);
+                const y2 = 24 + Math.sin(rad) * (i % 2 === 0 ? 21 : 18);
+                return <line key={deg} x1={x1} y1={y1} x2={x2} y2={y2} stroke={theme.color} strokeWidth="1.5" strokeLinecap="round" />;
+              })}
+            </svg>
           </div>
         )}
       </div>
