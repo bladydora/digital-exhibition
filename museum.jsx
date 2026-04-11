@@ -63,15 +63,11 @@ const THEMES = [
     color: "#F4C97A",
     desc: "横切面上，时间是奇怪的东西",
     content: [
-      { type: "thought", text: "此刻，地球上有八十亿人同时活着。其中绝大多数，你永远不会遇见。" },
-      { type: "thought", text: "一百年前出生的人，死时看见了飞机。你出生时，没有人知道互联网是什么。" },
       { type: "time-deco", src: "/images/time-deco.jpg" },
-      { type: "dated-memory", date: "2026 · 03 · 27", text: "那个午后，阳光带着滤镜。我站在时间的虚空里，看见了三年前的岱岱，并和她拥抱。时间在流淌，而守护的力量让它折叠。" },
-      { type: "thought", text: "你现在的年纪，正好是你父母曾经拥有过的年纪。" },
+      { type: "dated-memory", date: "2026 · 03 · 27", text: "那个午后，阳光带着滤镜。我站在时间的虚空里，看见了三年前的岱岱，并和她拥抱。时间在流淌，而守护的力量让时间折叠。" },
       { type: "dated-memory", date: "2023 · 09", text: "小羊突然打来一个电话。十年的空间距离，在瞬间坍缩成一个点。新一轮的同频共振，从那一刻重新全量打开。" },
-      { type: "thought", text: "所有「以后再说」的事，都消耗着等待它们的时间。" },
       { type: "time-image", src: "/images/time-flower.jpg", caption: "四季更替，我以为时间是周而复始的循环。每年四月，用滴胶封存一朵花——直到，那些原本隔着不同时间循环的花朵，被拉齐到了同一个空间里。" },
-      { type: "thought", text: "你五岁时的某一天，现在回忆不起来了。但它发生过。" },
+      { type: "time-glow", lines: ["也许下一次，时间就是莫比乌斯环。", "怀着耐心，等时间的下一个惊喜。"] },
     ],
   },
   {
@@ -463,7 +459,32 @@ function GalleryRoom({ theme, onClose }) {
               );
             }
 
-            // type === "thought"
+            if (item.type === "time-glow") {
+              return (
+                <div key={i} style={{
+                  marginLeft: "8%",
+                  marginTop: 16,
+                  marginBottom: 0,
+                  opacity: visible ? 1 : 0,
+                  transition: `opacity 0.9s ease ${0.1 + i * 0.08}s`,
+                  textAlign: "left",
+                }}>
+                  {item.lines.map((line, j) => (
+                    <div key={j} style={{
+                      fontSize: 15,
+                      lineHeight: 2.2,
+                      fontWeight: 300,
+                      letterSpacing: "0.04em",
+                      color: theme.color,
+                      textShadow: `0 0 12px ${theme.color}cc, 0 0 28px ${theme.color}88, 0 0 50px ${theme.color}44`,
+                      fontStyle: "italic",
+                    }}>{line}</div>
+                  ))}
+                </div>
+              );
+            }
+
+            // type === "thought" (kept for fallback)
             return (
               <div key={i} style={{
                 marginLeft: l.ml, marginBottom: 36,
