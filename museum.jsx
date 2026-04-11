@@ -77,23 +77,7 @@ const THEMES = [
     glyph: "◌",
     color: "#9BB8D4",
     desc: "那些我愿意正视的黑暗",
-    content: [
-      { type: "fear-cloud", tags: [
-        { word: "无价值感",  size: 22, op: 0.90, ml: "8%",  rotate: "-1.2deg" },
-        { word: "不自由",    size: 26, op: 0.85, ml: "44%", rotate: "0.8deg"  },
-        { word: "循规蹈矩",  size: 17, op: 0.65, ml: "14%", rotate: "1.0deg"  },
-        { word: "不被看见",  size: 20, op: 0.78, ml: "38%", rotate: "-0.6deg" },
-        { word: "虚度",      size: 28, op: 0.55, ml: "6%",  rotate: "0.4deg"  },
-        { word: "麻木",      size: 16, op: 0.50, ml: "55%", rotate: "-1.5deg" },
-        { word: "失格",      size: 24, op: 0.72, ml: "20%", rotate: "1.3deg"  },
-        { word: "平庸",      size: 19, op: 0.60, ml: "60%", rotate: "-0.4deg" },
-        { word: "妥协",      size: 21, op: 0.68, ml: "10%", rotate: "-0.9deg" },
-        { word: "停滞",      size: 15, op: 0.45, ml: "48%", rotate: "0.6deg"  },
-        { word: "不够好",    size: 18, op: 0.80, ml: "25%", rotate: "-1.8deg" },
-        { word: "被遗忘",    size: 23, op: 0.62, ml: "3%",  rotate: "0.3deg"  },
-        { word: "孤岛",      size: 14, op: 0.38, ml: "65%", rotate: "1.1deg"  },
-      ]},
-    ],
+    content: [],
   },
   {
     id: "fragments",
@@ -344,6 +328,125 @@ function MirrorCommentSection({ theme }) {
   );
 }
 
+// ── Fear Cloud ───────────────────────────────────────────────────────────────
+const FEAR_BUBBLES = [
+  { id: 0, word: "无价值感",    size: 22, bold: true,  maxHp: 3, vertical: false },
+  { id: 1, word: "不自由",      size: 25, bold: false, maxHp: 3, vertical: true  },
+  { id: 2, word: "循规蹈矩",    size: 17, bold: false, maxHp: 2, vertical: false },
+  { id: 3, word: "不被看见",    size: 20, bold: false, maxHp: 2, vertical: true  },
+  { id: 4, word: "麻木",        size: 16, bold: false, maxHp: 1, vertical: true  },
+  { id: 5, word: "失格",        size: 23, bold: false, maxHp: 2, vertical: true  },
+  { id: 6, word: "妥协",        size: 20, bold: false, maxHp: 2, vertical: false },
+  { id: 7, word: "停滞",        size: 15, bold: false, maxHp: 1, vertical: true  },
+  { id: 8, word: "被胁迫",      size: 18, bold: false, maxHp: 2, vertical: false },
+  { id: 9, word: "失去重要链接", size: 14, bold: false, maxHp: 3, vertical: true  },
+  { id:10, word: "困限于庸常",   size: 17, bold: false, maxHp: 2, vertical: false },
+];
+
+const FEAR_POS = {
+  11:[{x:32,y:26},{x:4,y:7},{x:60,y:5},{x:68,y:28},{x:10,y:48},{x:54,y:46},{x:2,y:66},{x:73,y:58},{x:27,y:63},{x:61,y:68},{x:37,y:74}],
+  10:[{x:30,y:24},{x:5,y:6},{x:58,y:5},{x:66,y:26},{x:8,y:46},{x:52,y:44},{x:3,y:64},{x:70,y:56},{x:26,y:61},{x:60,y:67}],
+   9:[{x:28,y:22},{x:6,y:5},{x:56,y:5},{x:64,y:26},{x:7,y:46},{x:50,y:44},{x:3,y:64},{x:68,y:56},{x:28,y:62}],
+   8:[{x:28,y:20},{x:60,y:8},{x:5,y:10},{x:67,y:32},{x:10,y:50},{x:53,y:50},{x:27,y:62},{x:68,y:63}],
+   7:[{x:30,y:18},{x:58,y:8},{x:6,y:18},{x:64,y:38},{x:10,y:52},{x:48,y:56},{x:28,y:65}],
+   6:[{x:28,y:18},{x:56,y:10},{x:7,y:28},{x:60,y:42},{x:10,y:55},{x:38,y:62}],
+   5:[{x:26,y:20},{x:54,y:14},{x:8,y:38},{x:58,y:48},{x:28,y:60}],
+   4:[{x:24,y:24},{x:52,y:18},{x:12,y:52},{x:52,y:57}],
+   3:[{x:24,y:28},{x:48,y:20},{x:33,y:58}],
+   2:[{x:22,y:34},{x:48,y:32}],
+   1:[{x:33,y:38}],
+};
+
+function FearCloud({ theme, visible }) {
+  const init = () => {
+    const pos = FEAR_POS[FEAR_BUBBLES.length] || [];
+    return FEAR_BUBBLES.map((b, i) => ({ ...b, hp: b.maxHp, popping: false, x: pos[i]?.x ?? 20 + i * 6, y: pos[i]?.y ?? 10 + i * 8 }));
+  };
+  const [bubbles, setBubbles] = useState(init);
+  const [allPopped, setAllPopped] = useState(false);
+
+  const handleClick = (id) => {
+    setBubbles(prev => {
+      const b = prev.find(x => x.id === id);
+      if (!b || b.popping) return prev;
+      if (b.hp <= 1) {
+        const withPop = prev.map(x => x.id === id ? { ...x, popping: true } : x);
+        setTimeout(() => {
+          setBubbles(pp => {
+            const rem = pp.filter(x => x.id !== id);
+            if (rem.length === 0) { setAllPopped(true); return []; }
+            const pos = FEAR_POS[rem.length] || rem.map((_, i) => ({ x: 10 + i * 8, y: 35 }));
+            return rem.map((rb, i) => ({ ...rb, x: pos[i]?.x ?? rb.x, y: pos[i]?.y ?? rb.y }));
+          });
+        }, 480);
+        return withPop;
+      }
+      return prev.map(x => x.id === id ? { ...x, hp: x.hp - 1 } : x);
+    });
+  };
+
+  const floatKf = Array.from({ length: 11 }, (_, i) => {
+    const dxA = [-4, 3, -2, 5, -3, 4, -5, 2, -3, 4, -2][i];
+    const dyA = [-5, 4, -3, -5, 4, -4, 3, -4, 5, -3, 5][i];
+    const dxB = [3, -4, 4, -2, 3, -3, 2, -3, 3, -4, 3][i];
+    const dyB = [4, -3, 4, 3, -3, 4, -3, 3, -4, 4, -3][i];
+    const r = ((i % 3) - 1) * 0.5;
+    return `@keyframes fc${i}{0%,100%{transform:translate(0,0) rotate(${r}deg);}38%{transform:translate(${dxA}px,${dyA}px) rotate(${r * 0.6}deg);}72%{transform:translate(${dxB}px,${dyB}px) rotate(${-r * 0.4}deg);}}`;
+  }).join('');
+
+  return (
+    <div style={{ padding: "20px 16px 70px" }}>
+      <style>{`
+        ${floatKf}
+        @keyframes fcPop{0%{transform:scale(1);opacity:1;}55%{transform:scale(1.6);opacity:0.2;}100%{transform:scale(0);opacity:0;}}
+        @keyframes fcReveal{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+      `}</style>
+      <div style={{ position: "relative", height: 440 }}>
+        {bubbles.map((b, i) => (
+          <div
+            key={b.id}
+            onClick={() => handleClick(b.id)}
+            style={{
+              position: "absolute",
+              left: `${b.x}%`, top: `${b.y}%`,
+              transition: b.popping ? "none" : "left 0.9s cubic-bezier(0.4,0,0.2,1), top 0.9s cubic-bezier(0.4,0,0.2,1), opacity 0.5s ease",
+              animation: b.popping ? "fcPop 0.48s ease forwards" : `fc${i % 11} ${4.4 + i * 0.55}s ease-in-out infinite`,
+              cursor: "pointer", userSelect: "none",
+              opacity: visible ? 1 : 0,
+            }}
+          >
+            <span style={{
+              writingMode: b.vertical ? "vertical-rl" : "horizontal-tb",
+              display: "block",
+              fontSize: b.size,
+              fontWeight: b.bold ? 700 : 300,
+              color: theme.color,
+              opacity: 0.32 + (b.hp / b.maxHp) * 0.63,
+              letterSpacing: b.vertical ? "0.1em" : "0.06em",
+              textShadow: b.hp === b.maxHp ? `0 0 14px ${theme.color}55` : "none",
+              transition: "opacity 0.35s ease",
+            }}>{b.word}</span>
+            {b.maxHp > 1 && (
+              <div style={{ display: "flex", gap: 3, justifyContent: "center", marginTop: b.vertical ? 0 : 4, marginLeft: b.vertical ? 4 : 0, flexDirection: b.vertical ? "column" : "row" }}>
+                {Array.from({ length: b.maxHp }).map((_, j) => (
+                  <div key={j} style={{ width: 3, height: 3, borderRadius: "50%", background: j < b.hp ? theme.color : "transparent", border: `1px solid ${theme.color}50`, opacity: 0.55 }} />
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+        {allPopped && (
+          <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", animation: "fcReveal 1.4s ease both" }}>
+            <p style={{ textAlign: "center", fontSize: 15, lineHeight: 2.2, color: theme.color, fontStyle: "italic", letterSpacing: "0.04em", textShadow: `0 0 18px ${theme.color}aa, 0 0 40px ${theme.color}55`, fontWeight: 300, margin: 0 }}>
+              恐惧是我们心中的阴影，<br />而勇气可以照亮它们
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ── Gallery Room ────────────────────────────────────────────────────────────
 function GalleryRoom({ theme, onClose }) {
   const [visible, setVisible] = useState(false);
@@ -493,29 +596,8 @@ function GalleryRoom({ theme, onClose }) {
         </div>
       )}
 
-      {/* Fear gallery — floating keyword cloud */}
-      {isFear && (
-        <div style={{ padding: "32px 20px 80px", position: "relative" }}>
-          {theme.content[0]?.tags?.map((tag, i) => (
-            <div key={i} style={{
-              marginLeft: tag.ml,
-              marginBottom: 28,
-              transform: `rotate(${tag.rotate})`,
-              opacity: visible ? tag.op : 0,
-              transition: `opacity 0.7s ease ${0.08 + i * 0.07}s`,
-              display: "inline-block",
-            }}>
-              <span style={{
-                fontSize: tag.size,
-                fontWeight: 300,
-                letterSpacing: "0.06em",
-                color: theme.color,
-                fontFamily: "'Noto Serif SC', 'Cormorant Garamond', serif",
-              }}>{tag.word}</span>
-            </div>
-          ))}
-        </div>
-      )}
+      {/* Fear gallery — interactive bubble cloud */}
+      {isFear && <FearCloud theme={theme} visible={visible} />}
 
       {/* Time gallery — journal-style scattered layout */}
       {isTime && (
