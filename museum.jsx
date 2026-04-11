@@ -97,14 +97,14 @@ const THEMES = [
     color: "#C8A8D8",
     desc: "那些让我停住的旋律",
     content: [
-      { type: "song", title: "Chase The Sun", artist: "Hypersonic Music · Max Cameron", comment: "勇气，力量，和面对未知的希望。献给今天。", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=Kp3gK6iZa0RX" },
-      { type: "song", title: "Love Me Tender", artist: "Elvis Presley", comment: "Love is the beginning of everything beautiful", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=F4jvnaiZaq9z" },
-      { type: "song", title: "怪物宣言", artist: "金玟岐", comment: "L'homme est mortel. 成为你自己吧", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=GxJgGYVZaaNB" },
-      { type: "song", title: "Forever Young", artist: "竹原ピストル", comment: "昂扬恣意，永怀赤子之心", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=EEVoSnkZayLl" },
-      { type: "song", title: "All Things Bright And Beautiful", artist: "The Pancakes", comment: "我们生来清澈，也将纯粹前行", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=pZBM0CVZaqed" },
-      { type: "song", title: "簇拥烈日的花", artist: "迟里乌布 · Morerare", comment: "刻在潜意识里的印记", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=fA8JGUiZadq7" },
-      { type: "song", title: "我爱你不问归期", artist: "白小白", comment: "风走了千万里从不问归期", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=1NsxtGVZacXh" },
-      { type: "song", title: "越过山丘 (Live)", artist: "李雅", comment: "那个在西塘的夏日午后，Fi炸裂。纵身入火海吧，生命就是这样。", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=6LajVkiZamTF" },
+      { type: "song", title: "Chase The Sun", artist: "Hypersonic Music · Max Cameron", comment: "勇气，力量，和面对未知的希望。献给今天。", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=Kp3gK6iZa0RX", cover: "https://cdn-images.dzcdn.net/images/cover/f945583e2b62323242a9b7aabe660410/250x250-000000-80-0-0.jpg" },
+      { type: "song", title: "Love Me Tender", artist: "Elvis Presley", comment: "Love is the beginning of everything beautiful", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=F4jvnaiZaq9z", cover: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3e/63/93/3e6393fb-5fe2-1ef4-1c0d-6452919a351c/828768904824.jpg/300x300bb.jpg" },
+      { type: "song", title: "怪物宣言", artist: "金玟岐", comment: "L'homme est mortel. 成为你自己吧", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=GxJgGYVZaaNB", cover: "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/47/39/19/4739192b-97bf-0d59-17b3-d2799c22601a/guaiwu.jpg/300x300bb.jpg" },
+      { type: "song", title: "Forever Young", artist: "竹原ピストル", comment: "昂扬恣意，永怀赤子之心", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=EEVoSnkZayLl", cover: "https://is1-ssl.mzstatic.com/image/thumb/Music111/v4/6b/cd/73/6bcd73e1-42b3-9fd4-e1b9-16f811cd5681/VEATP-33973.jpg/300x300bb.jpg" },
+      { type: "song", title: "All Things Bright And Beautiful", artist: "The Pancakes", comment: "我们生来清澈，也将纯粹前行", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=pZBM0CVZaqed", cover: "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/22/ba/73/22ba7315-db0e-0973-40c5-452cdb768b6f/5059366660019_cover.jpg/300x300bb.jpg" },
+      { type: "song", title: "簇拥烈日的花", artist: "迟里乌布 · Morerare", comment: "刻在潜意识里的印记", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=fA8JGUiZadq7", cover: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/45/fe/02/45fe0255-705a-ef35-d50f-5f9656402b6c/4894965349535.jpg/300x300bb.jpg" },
+      { type: "song", title: "我爱你不问归期", artist: "白小白", comment: "风走了千万里从不问归期", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=1NsxtGVZacXh", cover: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e6/27/32/e6273219-d924-a24d-0768-5735622ef388/3617052360029.jpg/300x300bb.jpg" },
+      { type: "song", title: "越过山丘 (Live)", artist: "李雅", comment: "那个在西塘的夏日午后，Fi炸裂。纵身入火海吧，生命就是这样。", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=6LajVkiZamTF", cover: "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/5e/ab/77/5eab77f1-658d-a244-b029-ff3fd1979c70/000kRMad0wRO7V_7rzMKY7pbYzbw9edBxZW4d3.jpg/300x300bb.jpg" },
     ],
   },
 ];
@@ -233,7 +233,7 @@ function GalleryRoom({ theme, onClose }) {
       position: "fixed", inset: 0, zIndex: 100,
       background: isDream
         ? `radial-gradient(ellipse at 50% 30%, ${theme.color}09 0%, #050508 65%)`
-        : `radial-gradient(ellipse at 30% 20%, ${theme.color}18 0%, #080810 60%)`,
+        : `radial-gradient(ellipse at 30% 20%, ${theme.color}0e 0%, #060609 65%)`,
       display: "flex", flexDirection: "column",
       opacity: visible ? 1 : 0, transition: "opacity 0.5s ease",
       overflowY: "auto", fontFamily: "'Cormorant Garamond', 'Noto Serif SC', serif",
@@ -270,52 +270,74 @@ function GalleryRoom({ theme, onClose }) {
                 marginLeft: l.ml,
                 marginBottom: i === theme.content.length - 1 ? 0 : 44,
                 transform: `rotate(${l.rotate})`,
-                maxWidth: "68%",
+                maxWidth: "76%",
                 opacity: visible ? 1 : 0,
                 transition: `opacity 0.6s ease ${0.1 + i * 0.09}s`,
+                display: "flex",
+                flexDirection: "row",
+                alignItems: "flex-start",
+                gap: 14,
               }}>
-                {/* Title */}
-                <div style={{
-                  fontSize: 17, fontWeight: 400,
-                  color: "rgba(255,255,255,0.92)",
-                  lineHeight: 1.4, marginBottom: 4,
-                  letterSpacing: "0.01em",
-                }}>
-                  {item.title}
+                {/* Album cover */}
+                {item.cover && (
+                  <img
+                    src={item.cover}
+                    alt={item.title}
+                    style={{
+                      width: 62, height: 62,
+                      borderRadius: 6,
+                      objectFit: "cover",
+                      flexShrink: 0,
+                      opacity: 0.88,
+                      boxShadow: `0 2px 12px ${theme.color}28`,
+                    }}
+                  />
+                )}
+                {/* Text content */}
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  {/* Title */}
+                  <div style={{
+                    fontSize: 16, fontWeight: 400,
+                    color: "rgba(255,255,255,0.92)",
+                    lineHeight: 1.4, marginBottom: 4,
+                    letterSpacing: "0.01em",
+                  }}>
+                    {item.title}
+                  </div>
+                  {/* Artist */}
+                  <div style={{
+                    fontSize: 10, letterSpacing: "0.15em",
+                    color: theme.color, opacity: 0.65,
+                    marginBottom: 7,
+                  }}>
+                    {item.artist}
+                  </div>
+                  {/* Comment */}
+                  <div style={{
+                    fontSize: 12, lineHeight: 1.7,
+                    color: "rgba(255,255,255,0.52)",
+                    fontStyle: "italic", marginBottom: 9,
+                  }}>
+                    {item.comment}
+                  </div>
+                  {/* Link */}
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={e => e.stopPropagation()}
+                    style={{
+                      display: "inline-flex", alignItems: "center", gap: 5,
+                      fontSize: 10, letterSpacing: "0.2em",
+                      color: theme.color, opacity: 0.6,
+                      textDecoration: "none",
+                      borderBottom: `1px solid ${theme.color}30`,
+                      paddingBottom: 1,
+                    }}
+                  >
+                    ♪ 去听
+                  </a>
                 </div>
-                {/* Artist */}
-                <div style={{
-                  fontSize: 11, letterSpacing: "0.18em",
-                  color: theme.color, opacity: 0.65,
-                  marginBottom: 8,
-                }}>
-                  {item.artist}
-                </div>
-                {/* Comment */}
-                <div style={{
-                  fontSize: 13, lineHeight: 1.7,
-                  color: "rgba(255,255,255,0.55)",
-                  fontStyle: "italic", marginBottom: 10,
-                }}>
-                  {item.comment}
-                </div>
-                {/* Link */}
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={e => e.stopPropagation()}
-                  style={{
-                    display: "inline-flex", alignItems: "center", gap: 5,
-                    fontSize: 10, letterSpacing: "0.2em",
-                    color: theme.color, opacity: 0.6,
-                    textDecoration: "none",
-                    borderBottom: `1px solid ${theme.color}30`,
-                    paddingBottom: 1,
-                  }}
-                >
-                  ♪ 去听
-                </a>
               </div>
             );
           })}
