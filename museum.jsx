@@ -510,22 +510,33 @@ function GalleryRoom({ theme, onClose }) {
     <div style={{
       position: "fixed", inset: 0, zIndex: 100,
       background: isDream
-        ? `radial-gradient(ellipse at 50% 30%, ${theme.color}09 0%, #050508 65%)`
-        : `radial-gradient(ellipse at 30% 20%, ${theme.color}0e 0%, #060609 65%)`,
+        ? `radial-gradient(ellipse at 50% 30%, ${theme.color}22 0%, transparent 65%), #050508`
+        : `radial-gradient(ellipse at 30% 20%, ${theme.color}1c 0%, transparent 62%), #060609`,
       display: "flex", flexDirection: "column",
       opacity: visible ? 1 : 0, transition: "opacity 0.5s ease",
-      overflowY: "auto", fontFamily: "'Cormorant Garamond', 'Noto Serif SC', serif",
+      overflowY: "auto", overflowX: "hidden",
+      fontFamily: "'Cormorant Garamond', 'Noto Serif SC', serif",
     }}>
-      <div style={{ padding: "32px 24px 0", display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexShrink: 0 }}>
-        <div>
-          <div style={{ fontSize: 11, letterSpacing: "0.3em", color: theme.color, opacity: 0.7, marginBottom: 6, fontFamily: "'Libre Baskerville', serif" }}>
-            {theme.id === "dream" ? "SECRET GALLERY" : `GALLERY ${String([...THEMES, POSSIBILITY_THEME].findIndex(t => t.id === theme.id) + 1).padStart(2, "0")}`}
-          </div>
-          <div style={{ fontSize: 44, fontWeight: 300, color: "#fff", lineHeight: 1, letterSpacing: "-0.02em" }}>{theme.zh}</div>
-          <div style={{ fontSize: 12, letterSpacing: "0.25em", color: theme.color, marginTop: 6, opacity: 0.8 }}>{theme.en}</div>
-          <div style={{ fontSize: 13, color: "rgba(255,255,255,0.45)", marginTop: 12, fontStyle: "italic", lineHeight: 1.6 }}>{theme.desc}</div>
+      {/* Floating close button — always visible regardless of scroll position */}
+      <button
+        onClick={handleClose}
+        style={{
+          position: "fixed", top: 28, right: 20, zIndex: 110,
+          background: "rgba(6,6,9,0.65)", backdropFilter: "blur(6px)",
+          WebkitBackdropFilter: "blur(6px)",
+          border: "1px solid rgba(255,255,255,0.14)",
+          color: "rgba(255,255,255,0.55)", width: 40, height: 40,
+          borderRadius: "50%", cursor: "pointer", fontSize: 18,
+          display: "flex", alignItems: "center", justifyContent: "center",
+        }}
+      >×</button>
+      <div style={{ padding: "32px 24px 0", paddingRight: 72, flexShrink: 0 }}>
+        <div style={{ fontSize: 11, letterSpacing: "0.3em", color: theme.color, opacity: 0.7, marginBottom: 6, fontFamily: "'Libre Baskerville', serif" }}>
+          {theme.id === "dream" ? "SECRET GALLERY" : `GALLERY ${String([...THEMES, POSSIBILITY_THEME].findIndex(t => t.id === theme.id) + 1).padStart(2, "0")}`}
         </div>
-        <button onClick={handleClose} style={{ background: "none", border: "1px solid rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.5)", width: 40, height: 40, borderRadius: "50%", cursor: "pointer", fontSize: 18, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 4 }}>×</button>
+        <div style={{ fontSize: 44, fontWeight: 300, color: "#fff", lineHeight: 1, letterSpacing: "-0.02em" }}>{theme.zh}</div>
+        <div style={{ fontSize: 12, letterSpacing: "0.25em", color: theme.color, marginTop: 6, opacity: 0.8 }}>{theme.en}</div>
+        <div style={{ fontSize: 13, color: "rgba(255,255,255,0.45)", marginTop: 12, fontStyle: "italic", lineHeight: 1.6 }}>{theme.desc}</div>
       </div>
       <div style={{ margin: "24px 24px 0", height: 1, background: `linear-gradient(90deg, ${theme.color}60, transparent)`, flexShrink: 0 }} />
       {/* Scattered song layout for 声音 */}
@@ -1265,9 +1276,10 @@ export default function Museum() {
         * { box-sizing: border-box; margin: 0; padding: 0; }
         ::-webkit-scrollbar { display: none; }
         input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.25); }
+        html, body { overflow-x: hidden; max-width: 100vw; touch-action: pan-y; }
       `}</style>
 
-      <div ref={containerRef} style={{ position: "absolute", inset: 0, overflowY: "scroll", scrollbarWidth: "none" }}>
+      <div ref={containerRef} style={{ position: "absolute", inset: 0, overflowY: "scroll", overflowX: "hidden", scrollbarWidth: "none" }}>
         <div style={{ height: TOTAL_HEIGHT, position: "relative", background: "linear-gradient(180deg, #07070f 0%, #0c0820 8%, #080818 20%, #0a0a18 40%, #080814 60%, #060610 100%)" }}>
 
           {/* Ceiling lines */}
