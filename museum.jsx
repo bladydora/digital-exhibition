@@ -216,15 +216,6 @@ function MirrorCommentSection({ theme }) {
     outline: "none", width: "100%", boxSizing: "border-box",
   };
 
-  const toggleBtnStyle = (active) => ({
-    flex: 1, background: active ? `${theme.color}18` : "none",
-    border: `1px solid ${active ? theme.color + "55" : theme.color + "22"}`,
-    color: active ? theme.color : "rgba(255,255,255,0.3)",
-    borderRadius: 6, padding: "7px 0", fontSize: 11,
-    letterSpacing: "0.15em", cursor: "pointer",
-    transition: "all 0.2s ease",
-  });
-
   return (
     <div style={{ padding: "0 20px 60px" }}>
       <div style={{ margin: "4px 0 28px", height: 1, background: `linear-gradient(90deg, ${theme.color}40, transparent)` }} />
@@ -292,11 +283,18 @@ function MirrorCommentSection({ theme }) {
                   placeholder="写下你眼中的她……" rows={3}
                   style={{ ...inputStyle, resize: "none", lineHeight: 1.7 }}
                 />
-                {/* Public / Private toggle */}
-                <div style={{ display: "flex", gap: 8 }}>
-                  <button onClick={() => setIsPublic(true)} style={toggleBtnStyle(isPublic)}>公开</button>
-                  <button onClick={() => setIsPublic(false)} style={toggleBtnStyle(!isPublic)}>私下</button>
-                </div>
+                {/* Public checkbox */}
+                <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
+                  <input
+                    type="checkbox"
+                    checked={isPublic}
+                    onChange={e => setIsPublic(e.target.checked)}
+                    style={{ accentColor: theme.color, width: 14, height: 14, cursor: "pointer" }}
+                  />
+                  <span style={{ fontSize: 11, color: theme.color, opacity: 0.6, letterSpacing: "0.15em" }}>
+                    公开留言
+                  </span>
+                </label>
                 <button
                   onClick={submit}
                   style={{
