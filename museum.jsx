@@ -1085,12 +1085,18 @@ function GalleryRoom({ theme, onClose }) {
                       {item.author}
                     </div>
                     <p style={{
-                      margin: 0, fontSize: 13, lineHeight: 1.85,
+                      margin: "0 0 14px", fontSize: 13, lineHeight: 1.85,
                       color: "rgba(255,255,255,0.58)", fontStyle: "italic",
                       borderLeft: `2px solid ${theme.color}30`, paddingLeft: 10,
                     }}>
                       {item.review}
                     </p>
+                    <button
+                      onClick={e => { e.stopPropagation(); handleLike(`frag-${i}`, item.title); }}
+                      style={{ background: "none", border: `1px solid ${theme.color}28`, color: theme.color, borderRadius: 20, padding: "4px 12px", fontSize: 12, cursor: "pointer", display: "flex", alignItems: "center", gap: 5, opacity: 0.6 }}
+                    >
+                      <span>♡</span><span>{likes[`frag-${i}`] || 0}</span>
+                    </button>
                   </div>
                 </div>
               ) : (
@@ -1118,9 +1124,17 @@ function GalleryRoom({ theme, onClose }) {
                   }}>
                     {item.zh}
                   </p>
-                  {/* Attribution */}
-                  <div style={{ fontSize: 10, letterSpacing: "0.22em", color: theme.color, opacity: 0.45, fontFamily: "'Libre Baskerville', serif" }}>
-                    —— {item.author_zh} · {item.author_en}
+                  {/* Attribution + like */}
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                    <div style={{ fontSize: 10, letterSpacing: "0.22em", color: theme.color, opacity: 0.45, fontFamily: "'Libre Baskerville', serif" }}>
+                      —— {item.author_zh} · {item.author_en}
+                    </div>
+                    <button
+                      onClick={e => { e.stopPropagation(); handleLike(`frag-${i}`, item.author_zh); }}
+                      style={{ background: "none", border: `1px solid ${theme.color}28`, color: theme.color, borderRadius: 20, padding: "4px 12px", fontSize: 12, cursor: "pointer", display: "flex", alignItems: "center", gap: 5, opacity: 0.6, flexShrink: 0 }}
+                    >
+                      <span>♡</span><span>{likes[`frag-${i}`] || 0}</span>
+                    </button>
                   </div>
                 </div>
               )}
