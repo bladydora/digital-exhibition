@@ -1614,7 +1614,7 @@ export default function Museum() {
     return (
       <div style={{ width: "100vw", height: "100vh", background: "#07070f", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontFamily: "'Cormorant Garamond', 'Noto Serif SC', serif", overflow: "hidden", position: "relative" }}>
         <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Libre+Baskerville:ital@0;1&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400&display=swap');
+          /* Fonts loaded via index.html (loli.net mirror, non-blocking) */
           @keyframes doorPulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
           @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
           @keyframes fogDrift { 0%{transform:translateX(0)} 100%{transform:translateX(30px)} }
@@ -1647,7 +1647,7 @@ export default function Museum() {
   return (
     <div style={{ width: "100vw", height: "100vh", overflow: "hidden", background: "#07070f", position: "relative" }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Libre+Baskerville:ital@0;1&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400&display=swap');
+        /* Fonts loaded via index.html (loli.net mirror, non-blocking) */
         @keyframes doorPulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
         @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
         @keyframes fogDrift { 0%{transform:translateX(0) translateY(0)} 50%{transform:translateX(15px) translateY(-8px)} 100%{transform:translateX(0) translateY(0)} }
