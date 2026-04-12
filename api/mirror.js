@@ -8,6 +8,8 @@ export default async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(200).end();
 
   if (req.method === "GET") {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+    res.setHeader("Pragma", "no-cache");
     const response = await fetch(
       `https://api.notion.com/v1/databases/${MIRROR_DB}/query`,
       {

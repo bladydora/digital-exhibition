@@ -191,7 +191,7 @@ function MirrorCommentSection({ theme }) {
   const [isPublic, setIsPublic] = useState(true);
 
   useEffect(() => {
-    fetch("/api/mirror")
+    fetch("/api/mirror", { cache: "no-store" })
       .then(r => r.json())
       .then(data => { setComments(Array.isArray(data) ? data : []); setLoading(false); })
       .catch(() => setLoading(false));
