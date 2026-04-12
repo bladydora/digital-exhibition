@@ -37,7 +37,6 @@ const THEMES = [
       { type: "image", id: "img-21", src: "/images/img-21.jpg" },
       { type: "image", id: "img-18", src: "/images/img-18.jpg" },
       { type: "image", id: "img-17", src: "/images/img-17.jpg" },
-      { type: "image", id: "img-28", src: "/images/img-28.jpg" },
     ],
   },
   {
@@ -114,6 +113,19 @@ const THEMES = [
       { type: "song", title: "我爱你不问归期", artist: "白小白", comment: "风走了千万里从不问归期", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=1NsxtGVZacXh", cover: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e6/27/32/e6273219-d924-a24d-0768-5735622ef388/3617052360029.jpg/300x300bb.jpg" },
       { type: "song", title: "越过山丘 (Live)", artist: "李雅", comment: "那个在西塘的夏日午后，Fi炸裂。纵身入火海吧，生命就是这样。", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=6LajVkiZamTF", cover: "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/5e/ab/77/5eab77f1-658d-a244-b029-ff3fd1979c70/000kRMad0wRO7V_7rzMKY7pbYzbw9edBxZW4d3.jpg/300x300bb.jpg" },
       { type: "song", title: "唯一", artist: "告五人", comment: "真的懂唯一。", url: "https://c6.y.qq.com/base/fcgi-bin/u?__=EYimNjLxarRF", cover: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/0c/2a/82/0c2a8255-9a53-e700-dd23-878a1825a6e2/1._1500.jpg/300x300bb.jpg" },
+    ],
+  },
+  {
+    id: "dreamlog",
+    zh: "梦境",
+    en: "DREAMLOG",
+    glyph: "◐",
+    color: "#A8B8D8",
+    desc: "那些睡着后才能抵达的地方",
+    content: [
+      { type: "dream-entry", date: "2024 · 09 · 13", title: "日照金山", text: "黎明前，我在昏暗的教室里，与很多同学一起。有朋友送我一柜子的小玩具，放在教室里。\n突然我看到窗外的亮光，日出晨曦微露，远处的雪山披上金色。\n我很想去山上看看。\n于是我裹着单薄的衣服出发，同路有人也要上雪山，但也是各走各的路。\n终于走过很长很长的路，映着金光的雪面上有一块空地山顶豁然开朗，一尊犹如云雾和幻影的高大观音立在雪面上，背后是墨色的石壁，壁面上绕满了黑色的恶龙。而观音自在地立在恶龙之前，如出淤泥不染的水仙。再后面，是洒满金光的雪山顶。\n见天地，见众生，最终是见自己。" },
+      { type: "dream-entry", date: "2025 · 11 · 12", title: null, text: "一个非常迷糊的空间里，念起两句话：迷失的人迷失了，相逢的人会再相逢。" },
+      { type: "dream-image", src: "/images/img-28.jpg" },
     ],
   },
 ];
@@ -586,6 +598,7 @@ function GalleryRoom({ theme, onClose }) {
   const isFear = theme.id === "fear";
   const isLove = theme.id === "love";
   const isFragments = theme.id === "fragments";
+  const isDreamlog = theme.id === "dreamlog";
 
   return (
     <div style={{
@@ -1131,8 +1144,100 @@ function GalleryRoom({ theme, onClose }) {
         </div>
       )}
 
+      {/* Dreamlog gallery — journal dream entries */}
+      {isDreamlog && (
+        <div style={{ padding: "28px 22px 80px" }}>
+          <style>{`
+            @keyframes dreamFadeUp {
+              from { opacity: 0; transform: translateY(16px); }
+              to { opacity: 1; transform: translateY(0); }
+            }
+          `}</style>
+
+          {/* Subtitle annotation */}
+          <div style={{
+            textAlign: "center", marginBottom: 40,
+            opacity: visible ? 1 : 0,
+            animation: visible ? "dreamFadeUp 0.8s ease both" : "none",
+            animationDelay: "0.1s",
+          }}>
+            <p style={{
+              fontSize: 12, letterSpacing: "0.18em", lineHeight: 2,
+              color: `${theme.color}90`, fontStyle: "italic",
+              fontFamily: "'Cormorant Garamond', 'Noto Serif SC', serif",
+            }}>
+              梦是未来的我与现在的我对话的通道
+            </p>
+            <div style={{ width: 32, height: 1, background: `${theme.color}40`, margin: "12px auto 0" }} />
+          </div>
+
+          {theme.content.map((item, i) => {
+            if (item.type === "dream-entry") return (
+              <div key={i} style={{
+                marginBottom: 48,
+                opacity: visible ? 1 : 0,
+                animation: visible ? "dreamFadeUp 0.7s ease both" : "none",
+                animationDelay: `${0.2 + i * 0.15}s`,
+              }}>
+                {/* Date + title */}
+                <div style={{
+                  display: "flex", alignItems: "center", gap: 10, marginBottom: 18,
+                }}>
+                  <div style={{ width: 4, height: 4, borderRadius: "50%", background: theme.color, opacity: 0.6, flexShrink: 0 }} />
+                  <span style={{
+                    fontSize: 10, letterSpacing: "0.22em",
+                    color: theme.color, opacity: 0.65,
+                    fontFamily: "'Libre Baskerville', serif",
+                  }}>
+                    {item.date}{item.title ? ` · ${item.title}` : ""}
+                  </span>
+                </div>
+                {/* Dream text */}
+                <div style={{ paddingLeft: 14, borderLeft: `1px solid ${theme.color}25` }}>
+                  {item.text.split("\n").map((line, j) => (
+                    <p key={j} style={{
+                      margin: j < item.text.split("\n").length - 1 ? "0 0 14px" : 0,
+                      fontSize: 14, lineHeight: 2, letterSpacing: "0.04em",
+                      color: j === item.text.split("\n").length - 1
+                        ? `${theme.color}CC`
+                        : "rgba(255,255,255,0.72)",
+                      fontStyle: j === item.text.split("\n").length - 1 ? "italic" : "normal",
+                      fontFamily: "'Noto Serif SC', serif",
+                    }}>
+                      {line}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            );
+
+            if (item.type === "dream-image") return (
+              <div key={i} style={{
+                marginTop: 8,
+                opacity: visible ? 1 : 0,
+                animation: visible ? "dreamFadeUp 0.8s ease both" : "none",
+                animationDelay: `${0.2 + i * 0.15}s`,
+              }}>
+                <div style={{ width: 32, height: 1, background: `${theme.color}30`, margin: "0 auto 24px" }} />
+                <img
+                  src={item.src}
+                  alt=""
+                  style={{
+                    width: "100%", borderRadius: 10, display: "block",
+                    boxShadow: `0 8px 32px rgba(0,0,0,0.5), 0 0 40px ${theme.color}18`,
+                    filter: "brightness(0.88) saturate(0.85)",
+                  }}
+                />
+              </div>
+            );
+
+            return null;
+          })}
+        </div>
+      )}
+
       {/* Standard card layout for all other rooms */}
-      {!isDream && !isSound && !isImagination && !isTime && !isFear && !isLove && !isFragments && <div style={{ padding: "28px 20px 20px", display: "flex", flexDirection: "column", gap: 16 }}>
+      {!isDream && !isSound && !isImagination && !isTime && !isFear && !isLove && !isFragments && !isDreamlog && <div style={{ padding: "28px 20px 20px", display: "flex", flexDirection: "column", gap: 16 }}>
         {theme.content.map((item, i) => (
           <div key={i} onClick={() => item.type !== "song" && setActiveIdx(activeIdx === i ? null : i)} style={{
             background: activeIdx === i ? `linear-gradient(135deg, ${theme.color}22, ${theme.color}0a)` : "rgba(255,255,255,0.03)",
