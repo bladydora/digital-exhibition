@@ -494,62 +494,48 @@ function FearCloud({ theme, visible }) {
   );
 }
 
-// ── Love Typewriter ──────────────────────────────────────────────────────────
+// ── Love Poem ─────────────────────────────────────────────────────────────────
 const LOVE_LINES = ["爱就是", "进入这扇门时", "你心中浮现的名字"];
 
 function LoveTypewriter({ color }) {
-  const [lineIdx, setLineIdx] = useState(0);   // which line we're typing
-  const [charIdx, setCharIdx] = useState(0);   // how many chars typed on current line
-  const [done, setDone] = useState(false);      // all lines finished
+  const [shown, setShown] = useState([false, false, false]);
+  const [heartShown, setHeartShown] = useState(false);
 
   useEffect(() => {
-    if (done) return;
-    const line = LOVE_LINES[lineIdx];
-    if (charIdx < line.length) {
-      const t = setTimeout(() => setCharIdx(c => c + 1), 110);
-      return () => clearTimeout(t);
-    }
-    // finished current line
-    if (lineIdx < LOVE_LINES.length - 1) {
-      const t = setTimeout(() => { setLineIdx(l => l + 1); setCharIdx(0); }, 420);
-      return () => clearTimeout(t);
-    }
-    // all lines done
-    const t = setTimeout(() => setDone(true), 300);
-    return () => clearTimeout(t);
-  }, [lineIdx, charIdx, done]);
+    const delays = [400, 1200, 2100];
+    const timers = delays.map((d, i) =>
+      setTimeout(() => setShown(prev => { const next = [...prev]; next[i] = true; return next; }), d)
+    );
+    const heartTimer = setTimeout(() => setHeartShown(true), 3200);
+    return () => { timers.forEach(clearTimeout); clearTimeout(heartTimer); };
+  }, []);
 
   const glowStyle = {
     color,
     textShadow: `0 0 12px ${color}ee, 0 0 28px ${color}aa, 0 0 55px ${color}55`,
-    fontFamily: "'Cormorant Garamond', 'Noto Serif SC', serif",
-    fontStyle: "italic",
-    fontWeight: 300,
-    letterSpacing: "0.06em",
-    lineHeight: 2.0,
+    fontFamily: "'Ma Shan Zheng', 'ZCOOL KuaiLe', cursive",
+    fontWeight: 400,
+    fontSize: 26,
+    letterSpacing: "0.1em",
+    lineHeight: 2.2,
+    transition: "opacity 1.2s ease, transform 1.2s ease",
   };
 
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "60px 24px 40px", minHeight: 320 }}>
       <div style={{ textAlign: "center" }}>
-        {LOVE_LINES.map((line, i) => {
-          let displayed = "";
-          if (i < lineIdx) displayed = line;
-          else if (i === lineIdx) displayed = line.slice(0, charIdx);
-          else displayed = "";
-          return (
-            <div key={i} style={{ ...glowStyle, fontSize: i === 0 ? 26 : i === 1 ? 20 : 28, minHeight: "2em" }}>
-              {displayed}
-              {/* blinking cursor on current line */}
-              {i === lineIdx && !done && (
-                <span style={{ opacity: 1, animation: "lvCursor 0.8s step-end infinite", borderRight: `2px solid ${color}`, marginLeft: 2 }} />
-              )}
-            </div>
-          );
-        })}
+        {LOVE_LINES.map((line, i) => (
+          <div key={i} style={{
+            ...glowStyle,
+            opacity: shown[i] ? 1 : 0,
+            transform: shown[i] ? "translateY(0)" : "translateY(12px)",
+          }}>
+            {line}
+          </div>
+        ))}
       </div>
-      {/* Heart icon — appears after all text done */}
-      {done && (
+      {/* Heart icon — appears after all text */}
+      {heartShown && (
         <div style={{ marginTop: 36, animation: "lvHeart 1s ease both" }}>
           <svg width="44" height="40" viewBox="0 0 44 40" fill="none" xmlns="http://www.w3.org/2000/svg"
             style={{ filter: `drop-shadow(0 0 8px ${color}cc) drop-shadow(0 0 20px ${color}77)` }}>
@@ -559,7 +545,6 @@ function LoveTypewriter({ color }) {
         </div>
       )}
       <style>{`
-        @keyframes lvCursor { 0%,100%{opacity:1} 50%{opacity:0} }
         @keyframes lvHeart { from{opacity:0;transform:scale(0.6)} 70%{transform:scale(1.12)} to{opacity:1;transform:scale(1)} }
       `}</style>
     </div>
@@ -1560,7 +1545,7 @@ export default function Museum() {
     return (
       <div style={{ width: "100vw", height: "100vh", background: "#07070f", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontFamily: "'Cormorant Garamond', 'Noto Serif SC', serif", overflow: "hidden", position: "relative" }}>
         <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Libre+Baskerville:ital@0;1&family=Noto+Serif+SC:wght@300;400&display=swap');
+          @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Libre+Baskerville:ital@0;1&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400&display=swap');
           @keyframes doorPulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
           @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
           @keyframes fogDrift { 0%{transform:translateX(0)} 100%{transform:translateX(30px)} }
@@ -1593,7 +1578,7 @@ export default function Museum() {
   return (
     <div style={{ width: "100vw", height: "100vh", overflow: "hidden", background: "#07070f", position: "relative" }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Libre+Baskerville:ital@0;1&family=Noto+Serif+SC:wght@300;400&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Libre+Baskerville:ital@0;1&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400&display=swap');
         @keyframes doorPulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
         @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
         @keyframes fogDrift { 0%{transform:translateX(0) translateY(0)} 50%{transform:translateX(15px) translateY(-8px)} 100%{transform:translateX(0) translateY(0)} }
