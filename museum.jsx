@@ -1528,7 +1528,7 @@ function PossibilityDoor({ unlocked, onEnter }) {
 
 // ── Dark decorative door ────────────────────────────────────────────────────
 function DarkDoor({ index, baseY }) {
-  const doorW = DOOR_WIDTHS[(index * 3 + 1) % DOOR_WIDTHS.length];
+  const doorW = DOOR_WIDTHS[(index * 3 + 1) % DOOR_WIDTHS.length] * 0.5;
   const doorH = doorW * 2.1;
   const offsetX = (((index * 73.1 + 29) % 100) / 100) * (window.innerWidth - doorW - 32) + 16;
   return (
