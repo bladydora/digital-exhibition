@@ -355,33 +355,42 @@ const FEAR_BUBBLES = [
   { id: 15, word: "犯错",        size: 15, bold: false, maxHp: 1, vertical: false, bw: 60,  bh: 60  },
 ];
 
-// Dynamically compute a staggered grid layout for n bubbles
-const getFearPos = (n) => {
-  const cols = n <= 1 ? 1 : n <= 3 ? n : n <= 8 ? 3 : n <= 12 ? 4 : 4;
-  const rows = Math.ceil(n / cols);
-  const xSpan = 72, ySpan = 80;
-  const xStep = xSpan / cols, yStep = ySpan / rows;
-  const jx = [0,2,-3,1,-2,3,0,-1,2,-3,1,3,-2,0,-1,2];
-  const jy = [1,-2,3,0,-1,2,-3,1,0,-2,3,-1,2,0,-3,1];
-  const pos = [];
-  let i = 0;
-  for (let r = 0; r < rows && i < n; r++) {
-    const rowCount = Math.min(cols, n - r * cols);
-    const startX = (cols - rowCount) * xStep / 2 + 8;
-    const stagger = r % 2 === 1 ? xStep * 0.35 : 0;
-    for (let c = 0; c < rowCount; c++, i++) {
-      pos.push({
-        x: startX + c * xStep + stagger + jx[i % 16],
-        y: 4 + r * yStep + jy[i % 16],
-      });
+// Non-overlapping placement using seeded random + rejection sampling
+const computeFearPositions = (bubbles) => {
+  const W = 320, H = 545, pad = 10, gap = 9;
+  // Seeded LCG — deterministic layout every call
+  let s = 0x4F3A1C9B;
+  const rand = () => { s = (Math.imul(1664525, s) + 1013904223) >>> 0; return s / 4294967296; };
+  const placed = [];
+  // Place largest bubbles first for better packing
+  const order = [...bubbles].map((b, i) => ({ b, orig: i })).sort((a, z) => z.b.bw - a.b.bw);
+  const result = new Array(bubbles.length);
+  for (const { b, orig } of order) {
+    const r = b.bw / 2;
+    const minX = pad + r, maxX = W - pad - r;
+    const minY = pad + r, maxY = H - pad - r;
+    let cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    for (let attempt = 0; attempt < 1200; attempt++) {
+      const tx = minX + rand() * (maxX - minX);
+      const ty = minY + rand() * (maxY - minY);
+      let ok = true;
+      for (const p of placed) {
+        if (Math.hypot(tx - p.cx, ty - p.cy) < r + p.r + gap) { ok = false; break; }
+      }
+      if (ok) { cx = tx; cy = ty; break; }
     }
+    placed.push({ cx, cy, r });
+    result[orig] = { x: ((cx - r) / W) * 100, y: ((cy - r) / H) * 100 };
   }
-  return pos;
+  return result;
 };
+
+// 8 shard directions for burst effect
+const SHARD_DIRS = [[42,0],[30,-30],[0,-42],[-30,-30],[-42,0],[-30,30],[0,42],[30,30]];
 
 function FearCloud({ theme, visible }) {
   const init = () => {
-    const pos = getFearPos(FEAR_BUBBLES.length);
+    const pos = computeFearPositions(FEAR_BUBBLES);
     return FEAR_BUBBLES.map((b, i) => ({ ...b, hp: b.maxHp, popping: false, x: pos[i].x, y: pos[i].y }));
   };
   const [bubbles, setBubbles] = useState(init);
@@ -397,10 +406,10 @@ function FearCloud({ theme, visible }) {
           setBubbles(pp => {
             const rem = pp.filter(x => x.id !== id);
             if (rem.length === 0) { setAllPopped(true); return []; }
-            const pos = getFearPos(rem.length);
+            const pos = computeFearPositions(rem);
             return rem.map((rb, i) => ({ ...rb, x: pos[i].x, y: pos[i].y }));
           });
-        }, 480);
+        }, 500);
         return withPop;
       }
       return prev.map(x => x.id === id ? { ...x, hp: x.hp - 1 } : x);
@@ -416,16 +425,22 @@ function FearCloud({ theme, visible }) {
     return `@keyframes fc${i}{0%,100%{transform:translate(0,0) rotate(${r}deg);}38%{transform:translate(${dxA}px,${dyA}px) rotate(${r*0.5}deg);}72%{transform:translate(${dxB}px,${dyB}px) rotate(${-r*0.4}deg);}}`;
   }).join('');
 
+  const shardKf = SHARD_DIRS.map(([dx, dy], j) =>
+    `@keyframes fcS${j}{0%{transform:translate(0,0) scale(1);opacity:0.9;}100%{transform:translate(${dx}px,${dy}px) scale(0);opacity:0;}}`
+  ).join('');
+
   return (
     <div style={{ padding: "20px 16px 70px" }}>
       <style>{`
         ${floatKf}
-        @keyframes fcPop{0%{transform:scale(1);opacity:1;}40%{transform:scale(1.7);opacity:0.15;}100%{transform:scale(0.1);opacity:0;}}
+        ${shardKf}
+        @keyframes fcPop{0%{transform:scale(1);opacity:1;}20%{transform:scale(1.18);opacity:0.8;}55%{transform:scale(0.08);opacity:0;}100%{transform:scale(0);opacity:0;}}
         @keyframes fcReveal{0%{opacity:0;transform:translateY(14px);}100%{opacity:1;transform:translateY(0);}}
       `}</style>
-      <div style={{ position: "relative", height: 530 }}>
+      <div style={{ position: "relative", height: 545 }}>
         {bubbles.map((b, i) => {
           const ratio = b.hp / b.maxHp;
+          const borderAlpha = Math.round((0.28 + ratio * 0.45) * 255).toString(16).padStart(2, '0');
           return (
             <div
               key={b.id}
@@ -433,34 +448,75 @@ function FearCloud({ theme, visible }) {
               style={{
                 position: "absolute",
                 left: `${b.x}%`, top: `${b.y}%`,
-                transition: b.popping ? "none" : "left 0.85s cubic-bezier(0.4,0,0.2,1), top 0.85s cubic-bezier(0.4,0,0.2,1), opacity 0.5s ease",
-                animation: b.popping ? "fcPop 0.48s ease forwards" : `fc${i % 16} ${4.2 + i * 0.45}s ease-in-out infinite`,
+                transition: b.popping ? "none" : "left 0.88s cubic-bezier(0.4,0,0.2,1), top 0.88s cubic-bezier(0.4,0,0.2,1)",
+                animation: b.popping ? "fcPop 0.5s ease forwards" : `fc${i % 16} ${4.2 + i * 0.45}s ease-in-out infinite`,
                 cursor: "pointer", userSelect: "none",
                 opacity: visible ? 1 : 0,
               }}
             >
+              {/* Bubble with soap-bubble light effect */}
               <div style={{
                 width: b.bw, height: b.bh,
                 borderRadius: "50%",
-                border: `1.5px solid ${theme.color}${Math.round((0.22 + ratio * 0.52) * 255).toString(16).padStart(2,'0')}`,
-                background: `${theme.color}${Math.round(ratio * 0.09 * 255).toString(16).padStart(2,'0')}`,
-                boxShadow: `0 0 ${6 + ratio * 14}px ${theme.color}${ratio > 0.9 ? '40' : '22'}, inset 0 0 ${ratio * 8}px ${theme.color}14`,
-                display: "flex", alignItems: "center", justifyContent: "center",
-                transition: "border-color 0.3s, background 0.3s, box-shadow 0.3s",
+                position: "relative",
+                overflow: "hidden",
+                background: `
+                  radial-gradient(ellipse at 30% 28%, rgba(255,245,255,0.22) 0%, transparent 50%),
+                  radial-gradient(ellipse at 68% 68%, rgba(175,220,255,0.15) 0%, transparent 46%),
+                  ${theme.color}09
+                `,
+                border: `1.5px solid ${theme.color}${borderAlpha}`,
+                boxShadow: `
+                  0 3px 10px rgba(0,0,0,0.22),
+                  inset 0 1px 0 rgba(255,255,255,0.28),
+                  inset 0 -1px 0 rgba(255,255,255,0.06),
+                  0 0 ${8 + ratio * 14}px ${theme.color}32
+                `,
+                transition: "border-color 0.3s, box-shadow 0.3s",
               }}>
-                <span style={{
-                  writingMode: b.vertical ? "vertical-rl" : "horizontal-tb",
-                  display: "block",
-                  fontSize: b.size,
-                  fontWeight: b.bold ? 700 : 300,
-                  color: theme.color,
-                  opacity: 0.38 + ratio * 0.58,
-                  letterSpacing: b.vertical ? "0.1em" : "0.05em",
-                  textAlign: "center",
-                  lineHeight: 1.2,
-                  transition: "opacity 0.3s ease",
-                }}>{b.word}</span>
+                {/* Primary highlight — upper left */}
+                <div style={{
+                  position: "absolute", top: "10%", left: "13%",
+                  width: "34%", height: "22%", borderRadius: "50%",
+                  background: "radial-gradient(ellipse, rgba(255,255,255,0.48) 0%, transparent 70%)",
+                  pointerEvents: "none",
+                }} />
+                {/* Secondary highlight — lower right */}
+                <div style={{
+                  position: "absolute", bottom: "14%", right: "11%",
+                  width: "16%", height: "11%", borderRadius: "50%",
+                  background: "radial-gradient(ellipse, rgba(255,255,255,0.22) 0%, transparent 70%)",
+                  pointerEvents: "none",
+                }} />
+                {/* Text */}
+                <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <span style={{
+                    writingMode: b.vertical ? "vertical-rl" : "horizontal-tb",
+                    display: "block",
+                    fontSize: b.size,
+                    fontWeight: b.bold ? 700 : 300,
+                    color: theme.color,
+                    opacity: 0.42 + ratio * 0.55,
+                    letterSpacing: b.vertical ? "0.1em" : "0.05em",
+                    textAlign: "center",
+                    lineHeight: 1.2,
+                    transition: "opacity 0.3s ease",
+                  }}>{b.word}</span>
+                </div>
               </div>
+              {/* Burst shards — only when popping */}
+              {b.popping && SHARD_DIRS.map(([, ], j) => (
+                <div key={j} style={{
+                  position: "absolute",
+                  top: "50%", left: "50%",
+                  width: 5, height: 5,
+                  marginTop: -2.5, marginLeft: -2.5,
+                  borderRadius: "50%",
+                  background: theme.color,
+                  pointerEvents: "none",
+                  animation: `fcS${j} 0.44s ease-out forwards`,
+                }} />
+              ))}
             </div>
           );
         })}
@@ -474,7 +530,6 @@ function FearCloud({ theme, visible }) {
             }}>
               恐惧是我们心中的阴影，<br />而勇气可以照亮它们。<br />成为你自己的小太阳。
             </p>
-            {/* Sun icon */}
             <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"
               style={{ filter: `drop-shadow(0 0 8px ${theme.color}cc) drop-shadow(0 0 20px ${theme.color}88)` }}>
               <circle cx="24" cy="24" r="9" stroke={theme.color} strokeWidth="1.5" fill={`${theme.color}22`} />
